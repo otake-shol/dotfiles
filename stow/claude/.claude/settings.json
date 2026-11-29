@@ -58,6 +58,8 @@
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.*)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
       "Read(**/credentials*)",
       "Read(**/*secret*)",
       "Bash(cat *.env*)",

@@ -67,4 +67,4 @@ make validate    # lint＋README整合＋構文＋絶対パス/local-state混入
 
 ## 関連
 
-- 詳細な開発者向け規約は `.claude/CLAUDE.md` および `~/.claude/environment.md` を参照（Claude Code 利用時の追加コンテキスト）
+- 詳細な開発者向け規約は `~/.claude/CLAUDE.md` および `~/.claude/environment.md` を参照（Claude Code 利用時の追加コンテキスト）

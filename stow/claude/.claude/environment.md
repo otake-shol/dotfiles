@@ -38,7 +38,7 @@ CLAUDE.md から分離した技術スタック、ツール設定、開発環境�
 | cmux claude-hook | SessionStart / Stop | cmuxへのセッション開始・終了通知 |
 | プロンプト型 | PreCompact | コンパクション前に重要情報を要約 |
 
-完了検証（verify）は Stop hook ではなく、各リポジトリの `npm run verify` ＋ CI で担保（engineering-quality.md 参照）。
+完了検証（verify）はグローバルの Stop hook では行わず、各リポジトリの `npm run verify` ＋ CI ＋リポジトリ単位の Stop hook で担保（engineering-quality.md 参照）。
 
 手動: `verify.sh`（型+Lint+テスト）、`update-brewfile.sh`
 
@@ -51,7 +51,7 @@ CLAUDE.md から分離した技術スタック、ツール設定、開発環境�
 - `Bash(*)` は入れていない。入れると CLI でも Bash が auto mode の判定を通らなくなるため
 - SDK 経由のホスト（Orca など）では auto mode の判定が効かず、allow 外の Bash はすべて承認を求められる。読み取り系の allow はその対策（2026-11-03）
 
-- **deny**: .env/credentials/SSH鍵の読み取り、rm -rf、sudo、curl|sh
+- **deny**: .env/credentials/SSH鍵の読み取り、.env の編集（`.env.tpl` を含む）、rm -rf、sudo、curl|sh
 - **ask**: git push --force/-f、git reset --hard/rebase/clean、wget、npm publish（通常の git push は許可）
 - curl は ask から外し、auto mode の判定に任せる（2026-11-14）
 
@@ -85,7 +85,7 @@ dotfiles/
 ├── bootstrap.sh           # セットアップスクリプト
 ├── Makefile               # GNU Stow操作
 ├── Brewfile               # Homebrewパッケージ
-└── stow/                  # GNU Stowパッケージ（10個）
+└── stow/                  # GNU Stowパッケージ
 ```
 
 ```bash

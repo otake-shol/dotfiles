@@ -3,6 +3,8 @@
 ## 2026-11-29
 
 * **Add** claude-code-cost.md を追加した。全セッションで読まれる CLAUDE.md から fast mode・prompt cache・料金の目安を移し、CLAUDE.md には参照だけを残した。
+* **Add** claude-code-settings.md を追加した。environment.md から hooks・パーミッション・MCP・プラグインの説明を移し、deny ルールについて確かめた挙動の表を付けた。
+* **Add** claude-code-operating-principles.md を追加した。CLAUDE.md から人間側の運用（6つのやめるべきこと）と出典を移した。
 
 ## 2026-11-08
 

@@ -33,6 +33,12 @@
 - Do not revert user changes unless explicitly asked.
 - When a task changes code, run the narrowest useful verification before finishing.
 
+## When Failures Repeat
+
+- If the same failure happens twice, do not repeat the same move; change the hypothesis about the cause.
+- After three attempts without a fix, stop and report what was tried and which hypotheses remain.
+- When a test fails, fix the implementation, not the test. Change the test only when you can explain why the test itself is wrong.
+
 ## Model Routing
 
 - Keep routine, clear, single-component work in the main agent; do not delegate it.

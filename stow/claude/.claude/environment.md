@@ -57,7 +57,10 @@ CLAUDE.md から分離した技術スタック、ツール設定、開発環境�
 - **deny**: .env/credentials/SSH鍵の読み取り、.env の編集（`.env.tpl` を含む）、rm -rf、sudo、curl|sh
 - **ask**: git push --force/-f、git reset --hard/rebase/clean、wget、npm publish（通常の git push は許可）
 - curl は ask から外し、auto mode の判定に任せる（2026-11-14）
-- `**/.env` のような先頭に `/` や `~` の無いパターンは作業ディレクトリ配下にだけ効く。Edit の deny は Write による新規作成も止める（2026-11-29 に確認）
+- 2026-11-29 に Write ツールで確かめた挙動:
+  - Read の deny に一致するパスは Write でも書けない（`credentials*` で確認。エラーは「covered by a Read deny rule」）。`.env` 系は Read の deny だけで書き込みも止まるため、Edit の deny は明示のための重複
+  - `**/.env.*` のような先頭に `/` や `~` の無いパターンは作業ディレクトリ配下でだけ拒否された。作業ディレクトリの外に置いた `.env.test` は書き込めた
+  - Edit の deny だけで Write が止まるかは切り分けていない（同じパスに Read の deny もあるため）
 - 未接続の MCP（github / gws / hourei / tax-law）の allow は `bootstrap.sh` で復元したときのために残している
 
 ---

@@ -57,6 +57,7 @@ stow/claude/.claude/stats-cache.json
 stow/claude/.claude/scheduled_tasks.lock
 stow/claude/.claude/teams/
 stow/claude/.claude/skills/.trash/
+stow/claude/.claude/plugins/.trash/
 stow/claude/.claude/skills/synced/
 stow/claude/.claude/plugins/synced/
 stow/claude/.claude/plugins/store/
@@ -113,6 +114,7 @@ stow/codex/.codex/vendor_imports/
 stow/codex/.codex/ambient-suggestions/
 stow/codex/.codex/thread-writer-locks/
 stow/codex/.codex/tui-thread-reference-capabilities/
+stow/codex/.codex/*.lock
 
 # MCP auto-generated
 .playwright-mcp/

@@ -19,3 +19,5 @@ okf_version: "0.2"
 # 入口
 
 * [プロジェクト管理ツールの入口](project-management/README.md) - 目的に応じて既存のスキル・テンプレート・リポジトリを選ぶための一覧。
+* [Claude Projects で AI-PMO を運用する事例](project-management/ai-pmo-claude-projects.md) - Claude Projects に進捗確認・日報・延期判断・議事録反映を定期実行させる LT 事例の要約と、個人事業の案件へ当てはめる際の対応表。
+* [考える仕事まで AI に回させる AIPM の事例](project-management/ai-pm-thinking-work.md) - 仮説・論点・やることを番号でつないだリストと、文章で書いたスキルと「守ること」で、PM の考える仕事を AI に回させる LT 事例の要約。

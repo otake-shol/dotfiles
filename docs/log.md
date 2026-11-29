@@ -5,6 +5,10 @@
 * **Add** claude-code-cost.md を追加した。全セッションで読まれる CLAUDE.md から fast mode・prompt cache・料金の目安を移し、CLAUDE.md には参照だけを残した。
 * **Add** claude-code-settings.md を追加した。environment.md から hooks・パーミッション・MCP・プラグインの説明を移し、deny ルールについて確かめた挙動の表を付けた。
 * **Add** claude-code-operating-principles.md を追加した。CLAUDE.md から人間側の運用（6つのやめるべきこと）と出典を移した。
+* **Add** project-management/ai-pmo-claude-projects.md を追加した。Claude Projects で AI-PMO を運用する LT 事例を要約し、個人事業の案件への対応表を付けた。
+* **Add** project-management/ai-pm-thinking-work.md を追加した。仮説・論点・やることを番号でつなぐ AIPM の LT 事例を要約した。
+* **Update** skill-design.md に「守ること」の節と確認の出し方（番号・記号で返す形）を追加した。出どころは AIPM の LT 事例。
+* **Update** project-management/README.md に meeting-intake スキルを追加した。
 
 ## 2026-11-08
 

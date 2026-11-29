@@ -87,6 +87,9 @@ PlanbaseのJSONをSheets用に変換する経路は両リポジトリのREADME�
 | 技術構成・処理の可視化 | archify | アーキテクチャ、ワークフロー、シーケンス等のHTML図解 | [図解スキル](../../stow/agents/.agents/skills/archify/SKILL.md) |
 | 開発作業の実行 | Orca | リポジトリ、worktree、エージェント、ターミナルの作業環境 | [dotfilesの導入手順](../../README.md#orcaの導入確認) |
 | 開発状況の定期確認 | dev-triage | PR、CI失敗、次の一手の読み取り専用整理 | [Automation定義](../../orca/automations/dev-triage.md) |
+| 案件の進捗確認・日報の自動化（参考） | AI-PMO の事例 | 日報、進捗確認、延期判断、議事録反映の型。未導入 | [事例の要約](ai-pmo-claude-projects.md) |
+| 仮説・論点・やることの管理（参考） | AIPM の事例 | 番号でつないだ仮説リスト、会議メモの取り込み、守ることの型。取り込みと守ることは meeting-intake とスキル設計規約に反映済み、仮説リストは未導入 | [事例の要約](ai-pm-thinking-work.md) |
+| 会議メモの取り込み | meeting-intake | 決定事項・宿題・論点・リスクの候補を番号付きで出し、選んだものだけを案件の記録に書く | [取り込みスキル](../../stow/agents/.agents/skills/meeting-intake/SKILL.md) |
 | 個人の判断・振り返り | personal-agent | 個人Vaultを根拠に相談、明示的に依頼された記録、週次振り返り | [個人エージェント](../../stow/agents/.agents/skills/personal-agent/SKILL.md) |
 
 共通スキルの配置には既存の `make install-agents` と `make install-design` を利用する。Orcaの登録状態やAutomationの有効化は各端末で確認する。

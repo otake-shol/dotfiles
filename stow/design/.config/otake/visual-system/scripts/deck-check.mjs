@@ -369,6 +369,19 @@ async function measureDeck(config) {
       }
     }
 
+    // 図（インラインSVG）の枠で切れる文字。SVGの文字は上の文字単位の集計から外しているため別に調べる
+    for (const text of section.querySelectorAll("svg text")) {
+      if (!isSvgText(text) || isChrome(text) || !text.textContent.trim()) continue;
+      const box = text.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) continue;
+      const frame = text.closest("svg");
+      const frameStyle = styleOf(frame);
+      if ([frameStyle.overflowX, frameStyle.overflowY].every((value) => value === "visible")) continue;
+      if (outside(box, frame.getBoundingClientRect(), 1)) {
+        add("render/clipped", `「${snippet(text.textContent.trim())}」が図（svg）の枠で切れる`, box);
+      }
+    }
+
     // ヘッダー・フッター・ページ番号との衝突
     const reserved = [
       ...chrome.map((entry) => ({ box: entry.box, label: entry.element.closest("header") ? "ヘッダー" : "フッター" })),

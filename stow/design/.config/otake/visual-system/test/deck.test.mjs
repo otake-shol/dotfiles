@@ -361,6 +361,9 @@ test(
             "# 枠からはみ出す要素の例\n\n<div style=\"min-height:900px\">最小高さ900pxの箱</div>",
             "# 読み込めない画像の例\n\n<img src=\"missing.png\" alt=\"存在しない画像\">",
             "# 薄い文字の例\n\n<p style=\"color: rgb(200, 200, 200)\">背景に溶ける薄い灰色の本文</p>",
+            // 試運転（2026-11-29）で図のラベルがSVGの端で切れたが、描画検査はerror 0だった
+            "# 図のラベルが切れる例\n\n<svg width=\"400\" height=\"200\" viewBox=\"0 0 400 200\"><text x=\"300\" y=\"100\" font-size=\"28\">次の担当が確かめる</text></svg>",
+            "# 図のラベルが収まる例\n\n<svg width=\"400\" height=\"200\" viewBox=\"0 0 400 200\"><text x=\"20\" y=\"100\" font-size=\"28\">収まるラベル</text></svg>",
           ],
           "marp: true\ntheme: otake-visual\npaginate: true",
         ),
@@ -371,8 +374,10 @@ test(
       assert.ok(found("render/overflow", 1), JSON.stringify(result.issues, null, 2));
       assert.ok(found("render/broken-image", 2), JSON.stringify(result.issues, null, 2));
       assert.ok(found("render/contrast", 3), JSON.stringify(result.issues, null, 2));
+      assert.ok(found("render/clipped", 4), JSON.stringify(result.issues, null, 2));
+      assert.ok(!found("render/clipped", 5), JSON.stringify(result.issues, null, 2));
       assert.ok(result.issues.some((entry) => entry.rule === "render/lang"));
-      assert.equal(result.shots.length, 3);
+      assert.equal(result.shots.length, 5);
       assert.ok(result.shots.every((path) => existsSync(path)));
       assert.ok(existsSync(result.sheet));
     } finally {

@@ -64,6 +64,7 @@ Use these surface rules consistently:
 - Destination or conclusion block: Deep Navy with White text.
 - Context or inactive state: Primary Soft or Pale Blue with Deep Navy or Muted Ink text.
 - Exception or intervention: Accent Orange as a line or boundary, or Accent Soft with Deep Navy text.
+- Related items: show items in the same group with tints of one hue, such as Primary Blue, Primary Soft, and Pale Blue, and separate groups by hue. Show ordered steps or levels by tint strength rather than by a new color. Each extra hue adds information the audience must decode.
 - Personal message or quote: Pale Blue with a 6 px Primary Blue left bar and Ink or Deep Navy text. Do not give a message Accent Orange or Accent Soft unless the message itself is an exception or a call to action.
 
 ## Typography
@@ -89,7 +90,7 @@ In the Standard profile, assign fonts by role. Latin letters follow the family o
 - Mid-level labels and callouts: 20-26 pt, bold.
 - Body: 18-22 pt for core explanatory copy. Use 16 pt only for secondary labels that do not carry the slide's primary argument.
 - Section labels, page numbers, and sources: 10-13 pt.
-- Use bold for the conclusion inside a sentence, not for whole paragraphs.
+- Use bold for the conclusion inside a sentence, not for whole paragraphs. Emphasize at most one phrase per content area, such as one bullet group, callout, or diagram; when everything is emphasized, nothing stands out, and the audience can no longer find the point at a glance.
 - Keep titles to one or two intentional lines. Prefer a manual break at a meaningful phrase boundary.
 
 ## Copy
@@ -99,6 +100,8 @@ In the Standard profile, assign fonts by role. Latin letters follow the family o
 - Use two to four short bullets or one concise explanatory paragraph per content area.
 - Make the final line or bottom callout state the implication when the slide needs one.
 - Avoid slogans, repeated parallel phrasing, and abstract noun chains.
+- Match the audience's vocabulary. Replace an acronym, internal system name, or specialist term that the audience may not know with plain words, or define it in a few words where it first appears. When a claim depends on a concept the audience may lack, establish that concept on an earlier slide. Unknown words stop the audience from picturing the claim; keep a term undefined only for an audience that uses it daily.
+- Pair an abstract definition, principle, or rule with one concrete example on the same slide, and place the example first when the concept is new to the audience. An example raises the resolution of the claim; a definition alone is hard to picture.
 
 ## Density and pacing
 
@@ -196,6 +199,7 @@ Use a mark only when it lets the audience recognize an item before reading its l
 - Inspect every slide at full size after rendering, using the images that `scripts/build.sh` writes.
 - Confirm that the visual hierarchy is obvious at a glance: section, claim, evidence, implication.
 - Confirm that orange always has a meaning.
+- Confirm that each content area has at most one emphasized phrase, that items in one group share a hue, and that every acronym or specialist term is either familiar to the audience or defined where it first appears.
 - In the Standard profile, confirm that titles, labels, and navigation use `Zen Maru Gothic`, body and chart text use `Noto Sans JP`, only figure numbers use `Plus Jakarta Sans`, and any font substitution is disclosed.
 - Confirm that the deck-level color balance remains warm and light overall, Primary Blue carries the main orientation, and Deep Navy is selective rather than the default full-page background.
 - Confirm that no small text relies on Accent Orange against Warm Canvas.

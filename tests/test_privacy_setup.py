@@ -129,6 +129,27 @@ class PrivacySetupTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(prior.read_bytes(), edited)
 
+    def test_hook_blocks_push_when_readme_check_fails(self):
+        subprocess.run(["git", "init", "--template=", str(self.repo)], check=True,
+                       capture_output=True)
+        (self.repo / "bin").mkdir()
+        (self.repo / "bin/check-public-content").write_text("import sys\nsys.stdin.read()\n")
+        hook = self.repo / "pre-push"
+        shutil.copyfile(ROOT / ".githooks/pre-push", hook)
+        hook.chmod(0o755)
+        update = "refs/heads/main abc refs/heads/main def\n"
+
+        def push(recipe):
+            (self.repo / "Makefile").write_text(f"readme-check:\n\t@{recipe}\n")
+            return subprocess.run([str(hook), "origin", "local-remote"], cwd=self.repo,
+                                  input=update, capture_output=True, text=True)
+
+        result = push("echo README count mismatch; exit 1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("README count mismatch", result.stdout)
+        result = push("true")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,5 @@
 #!/bin/bash
-# 検証フック: 型チェック + Lint + テストを一括実行
+# 検証フック: 型チェック + Lint + テスト + Makefile のゲートを一括実行
 #
 # 使い方:
 #   ~/.claude/hooks/verify.sh [project_path]
@@ -80,6 +80,17 @@ if [ -f "package.json" ]; then
     fi
 else
     skip_check "package.jsonなし"
+fi
+
+# 4. Makefile のゲート（validate があれば優先、無ければ lint）
+echo ""
+echo "🛠 Make..."
+if [ -f "Makefile" ] && grep -q '^validate:' Makefile 2>/dev/null; then
+    run_check make validate
+elif [ -f "Makefile" ] && grep -q '^lint:' Makefile 2>/dev/null; then
+    run_check make lint
+else
+    skip_check "validate / lint ターゲットなし"
 fi
 
 # 結果サマリー

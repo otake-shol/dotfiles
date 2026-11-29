@@ -9,6 +9,10 @@ trap 'rm -f "$input_file"' EXIT
 cat > "$input_file"
 
 python3 "$repo_dir/bin/check-public-content" --pre-push < "$input_file"
+# README の件数ずれを push 前に止める（validate を通さず push して CI が落ちた再発防止）
+if [ -f "$repo_dir/Makefile" ] && grep -q '^readme-check:' "$repo_dir/Makefile"; then
+    make -s -C "$repo_dir" readme-check
+fi
 if [ -x "$hook_dir/pre-push.before-privacy" ]; then
     "$hook_dir/pre-push.before-privacy" "$@" < "$input_file"
 fi

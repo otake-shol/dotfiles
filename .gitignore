@@ -137,3 +137,6 @@ stow/agents/.agents/youtube/
 
 # yomiyasu の検査記録（yomiyasu_check.py が git の最上位に作る）
 .yomiyasu/
+
+# 長時間タスクの状態ファイル（CLAUDE.md の「長時間タスクの状態ファイル」。コミットしない）
+/STATE.md

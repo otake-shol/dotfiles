@@ -39,6 +39,7 @@ import {
 import { browserExecutable } from "./browser.mjs";
 import { checkSvgContrasts, contrastIssues } from "./svg-contrast.mjs";
 import { checkDeck, formatRenderIssues, renderRules } from "./deck-check.mjs";
+import { checkMotion, formatMotion, motionRules } from "./deck-motion.mjs";
 import {
   deckModes,
   formatIssues,
@@ -196,6 +197,7 @@ function help() {
   ovs deck lint <slide.md> [--mode present|read] [--minutes N] [--strict] [--json]
   ovs deck check <slide.md> [--shots DIR] [--theme CSS] [--json]   描画して実測
   ovs deck verify <slide.md> [--minutes N] [--mode M] [--shots DIR]   lint＋check
+  ovs deck motion <slide.md> [--shots DIR] [--theme CSS] [--json]   HTML発表の遷移を撮影して測る
   ovs deck rules                                           検査ルールと根拠
 
 原則:
@@ -1707,7 +1709,7 @@ async function deck(values) {
   if (subcommand === "rules") {
     console.log(formatRules());
     console.log("");
-    for (const [id, rule] of Object.entries(renderRules)) {
+    for (const [id, rule] of Object.entries({ ...renderRules, ...motionRules })) {
       console.log(`${id.padEnd(20)} ${rule.severity.padEnd(5)} ${rule.summary}`);
     }
     return;
@@ -1738,7 +1740,23 @@ async function deck(values) {
     if (!linted || !checked) process.exitCode = 1;
     return;
   }
-  throw new Error("deckはoutline、lint、check、verify、rulesから選択してください");
+  if (subcommand === "motion") {
+    const file = deckFile(positional, subcommand);
+    const shots =
+      options.shots === true
+        ? resolve(tmpdir(), `ovs-motion-${basename(file, extname(file))}`)
+        : options.shots
+          ? resolve(options.shots)
+          : undefined;
+    const result = await checkMotion(resolve(file), {
+      theme: typeof options.theme === "string" ? resolve(options.theme) : undefined,
+      shots,
+    });
+    console.log(options.json ? JSON.stringify(result, null, 2) : formatMotion(file, result));
+    if (result.issues.some((entry) => entry.severity === "error")) process.exitCode = 1;
+    return;
+  }
+  throw new Error("deckはoutline、lint、check、verify、motion、rulesから選択してください");
 }
 
 function list(values) {

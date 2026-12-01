@@ -48,6 +48,7 @@ ovs deck outline slide.md --minutes 10                     # タイトル列と�
 ovs deck lint slide.md --minutes 10                        # 構成・文面・出典・時間の静的検査
 ovs deck check slide.md --shots /tmp/slide-check           # 描画して実測し、枠付き画像と25%一覧を保存
 ovs deck verify slide.md --minutes 10 --shots /tmp/slide-check   # lint＋check
+ovs deck motion slide.md --shots /tmp/slide-motion          # HTML発表の遷移を撮影して測る
 ovs deck rules                                             # ルールと根拠
 ```
 
@@ -56,6 +57,8 @@ DevTools Protocolのパイプで操作して、はみ出し・枠（図のSVGを
 重なり・最終行の孤立・小さな文字・コントラスト・画像切れ・フォント未導入を測る。
 追加の依存はなく、Chrome系ブラウザとmarpがあれば動く。errorがあると終了コード1を返す。
 配布用の資料は `--mode read` で本文量の目安を切り替える。
+`motion` はMarpの標準（bespoke）テンプレートでHTMLを作り、1ステップずつ進めて遷移の途中と終わりを撮影する。
+遷移が200〜400msの範囲外のときと、ほとんどの境目に遷移があるときに警告する。
 
 ## 記事から作る
 

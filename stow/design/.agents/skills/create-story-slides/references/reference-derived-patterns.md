@@ -39,6 +39,14 @@ Explain the model first, then show who does what, when, and with which artifact.
 - process -> annotated evidence;
 - `AS-IS -> TO-BE -> decisive difference`.
 
+### Show a transformation as before, rule, and after
+
+When a slide explains a conversion, refactoring, configuration change, or calculation, put the input, the rule actually applied (the code, setting, or formula), and the output on one slide. Showing only the result, or replacing the rule with "the same way", leaves the audience unable to check the mechanism. When the same rule repeats, show its content at least once instead of skipping it.
+
+### Spend explanation where the audience would doubt
+
+Skip what the audience already finds obvious, and spend space on the non-obvious step and on the point where the audience may suspect a trick or a missing case. When a mechanism has a small set of cases, list them all so that no case is silently omitted. Explaining the obvious at length while passing over the non-obvious reverses the audience's need.
+
 ### Use questions as transitions
 
 Before a framework or recommendation, ask one answerable question. The next slide must answer it directly. Avoid rhetorical questions that only decorate a section turn.

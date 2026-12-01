@@ -101,7 +101,17 @@ In the Standard profile, assign fonts by role. Latin letters follow the family o
 - Make the final line or bottom callout state the implication when the slide needs one.
 - Avoid slogans, repeated parallel phrasing, and abstract noun chains.
 - Match the audience's vocabulary. Replace an acronym, internal system name, or specialist term that the audience may not know with plain words, or define it in a few words where it first appears. When a claim depends on a concept the audience may lack, establish that concept on an earlier slide. Unknown words stop the audience from picturing the claim; keep a term undefined only for an audience that uses it daily.
-- Pair an abstract definition, principle, or rule with one concrete example on the same slide, and place the example first when the concept is new to the audience. An example raises the resolution of the claim; a definition alone is hard to picture. Take the example from the supplied material, or use a generic illustration labelled `例` that makes no claim about the subject's facts, such as a sample entry or an everyday situation. When neither is possible or the user asks for definition text only, keep the definition alone; never invent an incident, number, or outcome to supply an example. Apply the same limit to term definitions: explain a term in general words without adding subject-specific facts that the material does not state.
+- Pair an abstract definition, principle, or rule with one concrete example on the same slide, and place the example first when the concept is new to the audience. An example raises the resolution of the claim; a definition alone is hard to picture. Keep the example small and faithful: avoid an example that produces huge values when worked through, and avoid a simplification that contradicts how the real process behaves. Take the example from the supplied material, or use a generic illustration labelled `例` that makes no claim about the subject's facts, such as a sample entry or an everyday situation. When neither is possible or the user asks for definition text only, keep the definition alone; never invent an incident, number, or outcome to supply an example. Apply the same limit to term definitions: explain a term in general words without adding subject-specific facts that the material does not state.
+
+## Motion (HTML presentations only)
+
+PDF and images show each slide's final state, so every slide must make sense without motion. Use motion only when the deck is presented as HTML and the motion connects two states of the same thing.
+
+- Default to no motion. Use it to show a state change of a shared element: the active stage moving along a reused anchor diagram, an emphasis moving to the next point, or a before/after change of the same object. Do not animate decoratively or add a transition to every slide boundary; motion attracts attention, so it must point where the audience should look.
+- Move only the shared element's position, size, or color between the two states. Keep unrelated elements still, and move linked parts together.
+- Make one click produce one change. Reveal list items one by one only when each item is discussed separately.
+- Emphasize the target before moving it, and make the emphasized element the one the audience should watch.
+- Keep each transition at 200-400 ms with ease-out, and reserve motion for the climax or for state changes that are hard to follow otherwise. A longer animation makes the audience wait; a deck full of motion loses the signal.
 
 ## Density and pacing
 
@@ -199,6 +209,7 @@ Use a mark only when it lets the audience recognize an item before reading its l
 - Inspect every slide at full size after rendering, using the images that `scripts/build.sh` writes.
 - Confirm that the visual hierarchy is obvious at a glance: section, claim, evidence, implication.
 - Confirm that orange always has a meaning.
+- For an HTML presentation with motion, inspect the mid-transition and settled frames: confirm that each step changes one thing, unrelated elements stay still, and the emphasized element is the one that moves.
 - Confirm that each content area has at most one emphasized phrase, that items in one group share a hue, and that every acronym or specialist term is either familiar to the audience or defined where it first appears.
 - In the Standard profile, confirm that titles, labels, and navigation use `Zen Maru Gothic`, body and chart text use `Noto Sans JP`, only figure numbers use `Plus Jakarta Sans`, and any font substitution is disclosed.
 - Confirm that the deck-level color balance remains warm and light overall, Primary Blue carries the main orientation, and Deep Navy is selective rather than the default full-page background.

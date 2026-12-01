@@ -19,6 +19,8 @@ ovs deck verify slide.md --theme "$slide_theme" --mode present --shots /tmp/slid
 ovs deck rules
 ```
 
+HTMLで発表し遷移を使うデッキでは、描画検査の後に `ovs deck motion slide.md --theme "$slide_theme" --shots /tmp/slide-motion` を実行し、
+保存された遷移の途中と終わりの画像を確認する（[marp-output.md](marp-output.md) の Motion in HTML presentations）。
 配布資料には `--mode read` を使う。
 既存ノートからの時間推定を明示的に依頼された場合だけ `--minutes N` を付ける。
 ノートがなければ仮置きの推定になるため、実時間の検証とは扱わない。

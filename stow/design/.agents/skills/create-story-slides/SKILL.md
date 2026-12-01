@@ -100,6 +100,11 @@ Record the result in one line at the top of each outline and handoff, even for n
 
 Use the full workflow for new decks. For edits, apply only the affected steps and
 preserve the existing deck's structure; a review-only request stops at findings.
+When the user points out a problem, search the whole deck for the same problem and fix
+every occurrence, not only the slide named; report the other slides you changed. Fixing
+one instance leaves the same complaint on the next slide. When the same kind of feedback
+recurs across decks, propose recording it in this skill's guidance or, when a machine can
+judge it, in the OVS lint or render check; change the skill only with the user's consent.
 
 1. Establish the communication job in one sentence: audience, desired outcome, and central takeaway. Determine present/read mode and requested output using `story-modes.md` and `marp-output.md`.
 2. Extract only supported facts, claims, decisions, examples, and evidence from the supplied material. Never invent data, quotations, people, outcomes, or sources. Use an explicit placeholder when a necessary fact is missing.

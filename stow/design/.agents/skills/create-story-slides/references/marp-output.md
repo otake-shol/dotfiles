@@ -15,6 +15,7 @@ and markup. The commands below accept the resolved theme; the build script uses 
 - Surfaces, numbers, and emphasis
 - N01 markup
 - Diagrams and images
+- Motion in HTML presentations
 - Sources and speaker notes
 - Build and QA
 - Other formats and existing themes
@@ -110,6 +111,15 @@ Place N01 first on the slide, before the title:
 - Code blocks and inline code in tables render at 15 pt (20 px) to meet the body floor. Keep code excerpts to about five lines; put the rest in the speaker notes.
 - Local images load because the build allows local files.
 
+## Motion in HTML presentations
+
+Apply only when the deck is presented as HTML (Marp's default bespoke template) and `design-system.md`'s Motion rules call for it. PDF and images ignore all of this and show the final state.
+
+- Do not set `transition` in the front matter; it applies to every boundary. Put a scoped directive on the slide before the state change: `<!-- _transition: fade 300ms -->` animates the boundary from that slide to the next.
+- Mark the shared element on both slides with the same unique name, such as `style="view-transition-name: stage"`. Marp then morphs its position, size, and color across that boundary, similar to Keynote's Magic Move. Use each name once per slide.
+- Write `*` or `1)` list markers only for items revealed one per click; use `-` otherwise.
+- After the render check passes, run `ovs deck motion slide.md --theme "$slide_theme" --shots <dir>`. It steps through the HTML, saves `step-NN-mid.png` and `step-NN-end.png` for every step with a transition, warns about transitions outside 200-400 ms (`motion/duration`) and transitions on most boundaries (`motion/everywhere`), and does not judge whether a step changes one thing. Inspect the saved frames for that.
+
 ## Sources and speaker notes
 
 Use a short source label with the work, version, or year in `_footer` for external facts,
@@ -150,6 +160,8 @@ scripts/build.sh deck.md out present
 1. `ovs deck verify` applies static lint and measures overflow, clipping, collisions, small text, contrast, broken images, and missing fonts. An error stops the build. Use [review.md](review.md) for warning handling, timing, and completion criteria.
 2. Inspect `<name>-check/contact-sheet.png` and every `<name>-check/slide-NN.png` using `review.md` and `design-system.md`.
 3. The build writes `<name>.pdf` with bookmarks. `--notes` also writes `<name>.notes.txt` from existing comments. It never embeds speaker notes in the PDF, because recipients could read them.
+
+4. When the deck is presented as HTML with motion, export the HTML and run `ovs deck motion` as described in Motion in HTML presentations.
 
 - Without `ovs`, the build writes slide PNGs; inspect each one and report static, timing, and measurement checks as incomplete.
 - Without `marp`, complete the outline and Markdown and report export as blocked. Without Chrome, HTML export may still work, but PDF and rendered verification remain incomplete. Do not silently switch renderers or themes.

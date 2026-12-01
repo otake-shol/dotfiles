@@ -385,3 +385,46 @@ test(
     }
   },
 );
+
+test(
+  "HTML発表の遷移を1ステップずつ測り、長すぎる遷移と全境目への遷移を知らせる",
+  { skip: canRender ? false : "Chrome系ブラウザとmarpが必要" },
+  async () => {
+    const { checkMotion } = await import("../scripts/deck-motion.mjs");
+    const tempDir = mkdtempSync(resolve(tmpdir(), "ovs-deck-motion-"));
+    const box = (left) => `<div style="position:absolute;left:${left}px;top:300px;width:120px;height:80px;background:#2C63B4;view-transition-name:stage"></div>`;
+    try {
+      // 状態をつなぐ境目だけに遷移を付けたデッキ。3枚目から4枚目は長すぎる
+      const scoped = resolve(tempDir, "scoped.md");
+      writeFileSync(
+        scoped,
+        deckOf(
+          [
+            `<!-- _transition: fade 300ms -->\n\n# 段階1\n\n${box(100)}`,
+            `# 段階2\n\n${box(500)}`,
+            `<!-- _transition: fade 1s -->\n\n# 段階3\n\n* 1つ目\n* 2つ目`,
+            "# 段階4",
+            "# 段階5",
+          ],
+          "marp: true\ntheme: otake-visual\nlang: ja",
+        ),
+      );
+      const shots = resolve(tempDir, "shots");
+      const result = await checkMotion(scoped, { shots });
+      const moving = result.steps.filter((entry) => entry.transitions.length);
+      assert.equal(result.boundaries, 4);
+      assert.ok(moving.some((entry) => entry.transitions.some((item) => item.target === "::view-transition-group(stage)")), JSON.stringify(result.steps, null, 2));
+      assert.ok(result.steps.some((entry) => !entry.slideChanged), "箇条書きの段階表示をステップとして数える");
+      assert.deepEqual(result.issues.map((entry) => entry.rule), ["motion/duration"]);
+      assert.ok(result.shots.length >= 4 && result.shots.every((path) => existsSync(path)));
+
+      // 前付けの transition で全境目に遷移が付いたデッキ
+      const everywhere = resolve(tempDir, "everywhere.md");
+      writeFileSync(everywhere, deckOf(["# 1", "# 2", "# 3", "# 4"], "marp: true\ntheme: otake-visual\nlang: ja\ntransition: fade 300ms"));
+      const global = await checkMotion(everywhere);
+      assert.deepEqual(global.issues.map((entry) => entry.rule), ["motion/everywhere"]);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  },
+);

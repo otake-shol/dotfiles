@@ -415,7 +415,7 @@ test(
       assert.equal(result.boundaries, 4);
       assert.ok(moving.some((entry) => entry.transitions.some((item) => item.target === "::view-transition-group(stage)")), JSON.stringify(result.steps, null, 2));
       assert.ok(result.steps.some((entry) => !entry.slideChanged), "箇条書きの段階表示をステップとして数える");
-      assert.deepEqual(result.issues.map((entry) => entry.rule), ["motion/duration"]);
+      assert.deepEqual(result.issues.map((entry) => entry.rule), ["motion/whole-page", "motion/duration"]);
       assert.ok(result.shots.length >= 4 && result.shots.every((path) => existsSync(path)));
 
       // 前付けの transition で全境目に遷移が付いたデッキ
@@ -423,6 +423,17 @@ test(
       writeFileSync(everywhere, deckOf(["# 1", "# 2", "# 3", "# 4"], "marp: true\ntheme: otake-visual\nlang: ja\ntransition: fade 300ms"));
       const global = await checkMotion(everywhere);
       assert.deepEqual(global.issues.map((entry) => entry.rule), ["motion/everywhere"]);
+
+      // ページ全体を動かさないカスタム遷移（Standardテーマの morph と同じ定義）なら警告しない
+      const morph = resolve(tempDir, "morph.md");
+      const keyframes = "style: |\n  @keyframes marp-incoming-transition-morph { from { opacity: 1; } to { opacity: 1; } }\n  @keyframes marp-outgoing-transition-morph { from { opacity: 0; } to { opacity: 0; } }";
+      writeFileSync(
+        morph,
+        deckOf([`<!-- _transition: morph 300ms -->\n\n# 段階1\n\n${box(100)}`, `# 段階2\n\n${box(500)}`], `marp: true\ntheme: otake-visual\nlang: ja\n${keyframes}`),
+      );
+      const morphed = await checkMotion(morph);
+      assert.ok(morphed.steps[0].transitions.some((item) => item.target === "::view-transition-group(stage)"), JSON.stringify(morphed.steps, null, 2));
+      assert.deepEqual(morphed.issues, []);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

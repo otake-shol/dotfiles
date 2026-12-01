@@ -69,7 +69,7 @@ reviewは `review.md` に対応する。数値や媒体固有の条件は現在�
 
 | 出典 | 採用した考え方 | 反映先 |
 | --- | --- | --- |
-| [cp-20「slide-craft」](https://github.com/cp-20/slide-craft)（MIT、2026-12-01 時点の SKILL.md と references/anti-patterns.md） | 指摘を他のスライドへ横展開し、繰り返す指摘は手順書や検査に落とす。変換は前・規則・後を1画面に並べる。自明なことを省き、疑われる箇所と全ケースに紙面を使う。例は小さく実際に忠実に。動きは2つの状態をつなぐときだけ使い、200〜400ms・ease-out、1クリック1変化、動かす前に強調する | SKILL、patterns、design、marp、`deck-motion.mjs` |
+| [cp-20「slide-craft」](https://github.com/cp-20/slide-craft)（MIT、2026-12-01 時点の SKILL.md と references/anti-patterns.md） | 指摘を他のスライドへ横展開し、繰り返す指摘は手順書や検査に落とす。変換は前・規則・後を1画面に並べる。自明なことを省き、疑われる箇所と全ケースに紙面を使う。例は小さく実際に忠実に。動きは2つの状態をつなぐときだけ使い、200〜400ms、1クリック1変化、動かす前に強調する（ease-out はMarpのテーマから指定できないため採用しない） | SKILL、patterns、design、marp、`deck-motion.mjs` |
 | [Marp CLI「Bespoke transitions」](https://github.com/marp-team/marp-cli/blob/main/docs/bespoke-transitions/README.md)（v4.4.0 で動作確認） | `_transition` はその次の境目だけに効く。同じ `view-transition-name` の要素は境目をまたいで変形する。PDFには動きが出ない | marp、`deck-motion.mjs` |
 
 構成案の合意を先に取る、パンくずとプログレスバーを置かない、体言止めの羅列を避ける、全角括弧を警告する、の4点は採用しない。

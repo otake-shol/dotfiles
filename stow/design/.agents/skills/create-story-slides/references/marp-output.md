@@ -115,10 +115,11 @@ Place N01 first on the slide, before the title:
 
 Apply only when the deck is presented as HTML (Marp's default bespoke template) and `design-system.md`'s Motion rules call for it. PDF and images ignore all of this and show the final state.
 
-- Do not set `transition` in the front matter; it applies to every boundary. Put a scoped directive on the slide before the state change: `<!-- _transition: fade 300ms -->` animates the boundary from that slide to the next.
+- Do not set `transition` in the front matter; it applies to every boundary. Put a scoped directive on the slide before the state change: `<!-- _transition: morph 300ms -->` animates the boundary from that slide to the next.
+- Use `morph`, which `assets/story-slides.css` defines: the rest of the page switches instantly and only the named elements move. Built-in transitions such as `fade` cross-fade the whole page, so titles and body copy appear to move with the shared element. The easing is the browser's default `ease`; the theme cannot change it because Marp scopes theme selectors to slides.
 - Mark the shared element on both slides with the same unique name, such as `style="view-transition-name: stage"`. Marp then morphs its position, size, and color across that boundary, similar to Keynote's Magic Move. Use each name once per slide.
 - Write `*` or `1)` list markers only for items revealed one per click; use `-` otherwise.
-- After the render check passes, run `ovs deck motion slide.md --theme "$slide_theme" --shots <dir>`. It steps through the HTML, saves `step-NN-mid.png` and `step-NN-end.png` for every step with a transition, warns about transitions outside 200-400 ms (`motion/duration`) and transitions on most boundaries (`motion/everywhere`), and does not judge whether a step changes one thing. Inspect the saved frames for that.
+- After the render check passes, run `ovs deck motion slide.md --theme "$slide_theme" --shots <dir>`. It steps through the HTML, saves `step-NN-mid.png` and `step-NN-end.png` for every step with a transition, warns about transitions outside 200-400 ms (`motion/duration`), transitions on most boundaries (`motion/everywhere`), and a built-in whole-page transition combined with a morphing element (`motion/whole-page`), and does not judge whether a step changes one thing. Inspect the saved frames for that.
 
 ## Sources and speaker notes
 

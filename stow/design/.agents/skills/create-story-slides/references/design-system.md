@@ -111,7 +111,7 @@ PDF and images show each slide's final state, so every slide must make sense wit
 - Move only the shared element's position, size, or color between the two states. Keep unrelated elements still, and move linked parts together.
 - Make one click produce one change. Reveal list items one by one only when each item is discussed separately.
 - Emphasize the target before moving it, and make the emphasized element the one the audience should watch.
-- Keep each transition at 200-400 ms with ease-out, and reserve motion for the climax or for state changes that are hard to follow otherwise. A longer animation makes the audience wait; a deck full of motion loses the signal.
+- Keep each transition at 200-400 ms, and reserve motion for the climax or for state changes that are hard to follow otherwise. A longer animation makes the audience wait; a deck full of motion loses the signal.
 
 ## Density and pacing
 

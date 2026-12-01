@@ -8,7 +8,7 @@ import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { withPage } from "./browser.mjs";
 
-/** 遷移の長さの目安。短すぎると追えず、長すぎると待たされる（slide-craft の規範: 200〜400ms、ease-out） */
+/** 遷移の長さの目安。短すぎると追えず、長すぎると待たされる（slide-craft の規範: 200〜400ms） */
 export const MOTION_MIN_MS = 200;
 export const MOTION_MAX_MS = 400;
 /** 境目の半分を超えて遷移があれば、山場に絞れていないとみなす。境目が少ないデッキでは判定しない */
@@ -20,7 +20,11 @@ const MAX_STEPS = 300;
 export const motionRules = {
   "motion/duration": { severity: "warn", summary: `遷移が${MOTION_MIN_MS}〜${MOTION_MAX_MS}msの範囲外` },
   "motion/everywhere": { severity: "warn", summary: "ほとんどの境目に遷移がある（山場に絞れていない）" },
+  "motion/whole-page": { severity: "warn", summary: "要素の変形と同時にページ全体も組み込みの遷移で動く" },
 };
+
+/** ページ全体（root）以外に名前を付けた要素。bespokeの操作パネルは除く */
+const isNamedGroup = (target) => /^::view-transition-group\((?!root\)|__bespoke)/.test(target);
 
 function bespokeHtml(markdownPath, workDir, theme) {
   const output = resolve(workDir, "deck.html");
@@ -48,7 +52,7 @@ function bespokeHtml(markdownPath, workDir, theme) {
 const RUNNING = `(async () => {
   const collect = () => document.getAnimations()
     .filter((a) => a.effect && String(a.effect.pseudoElement || "").startsWith("::view-transition"))
-    .map((a) => ({ target: a.effect.pseudoElement, duration: Number(a.effect.getTiming().duration) || 0 }));
+    .map((a) => ({ target: a.effect.pseudoElement, name: a.animationName || "", duration: Number(a.effect.getTiming().duration) || 0 }));
   for (let waited = 0; waited < 150; waited += 25) {
     const found = collect();
     if (found.length) return found;
@@ -109,6 +113,15 @@ export async function checkMotion(markdownPath, options = {}) {
       for (const entry of moving) {
         const durations = [...new Set(entry.transitions.map((item) => item.duration))];
         const outside = durations.filter((value) => value < MOTION_MIN_MS || value > MOTION_MAX_MS);
+        // 組み込みの遷移（fade など）はページ全体を動かすため、見出しや本文まで同時に変わって見える
+        const wholePage = entry.transitions.find((item) => item.target === "::view-transition-new(root)" && item.name.includes("__builtin__"));
+        if (wholePage && entry.transitions.some((item) => isNamedGroup(item.target))) {
+          issues.push({
+            rule: "motion/whole-page",
+            step: entry.step,
+            message: `${entry.step}ステップ目で要素を変形させながら、ページ全体も組み込みの遷移で動く。_transition を morph にする`,
+          });
+        }
         if (outside.length) {
           issues.push({
             rule: "motion/duration",

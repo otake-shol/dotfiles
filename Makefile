@@ -415,6 +415,7 @@ design-check:
 	@node --check $(VISUAL_SYSTEM_DIR)/scripts/browser.mjs
 	@node --check $(VISUAL_SYSTEM_DIR)/scripts/deck.mjs
 	@node --check $(VISUAL_SYSTEM_DIR)/scripts/deck-check.mjs
+	@node --check $(VISUAL_SYSTEM_DIR)/scripts/deck-motion.mjs
 	@node --check $(VISUAL_SYSTEM_DIR)/scripts/svg-contrast.mjs
 	@node --check $(VISUAL_SYSTEM_DIR)/scripts/contrast-mutation.mjs
 	@node $(VISUAL_SYSTEM_DIR)/scripts/build.mjs --check

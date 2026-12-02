@@ -13,7 +13,6 @@ eval "$(echo "$input" | jq -r '
   @sh "ctx_size=\(.context_window.context_window_size // 200000)",
   @sh "cost=\(.cost.total_cost_usd // 0)",
   @sh "duration_ms=\(.cost.total_duration_ms // 0)",
-  @sh "session_id=\(.session_id // "")",
   @sh "session_name=\(.session_name // "")",
   @sh "lines_added=\(.cost.total_lines_added // 0)",
   @sh "lines_removed=\(.cost.total_lines_removed // 0)",
@@ -38,7 +37,6 @@ eval "$(echo "$input" | jq -r '
   @sh "pc_warm=\(.prompt_cache.warm // false)",
   @sh "pc_hit=\(.prompt_cache.hit_ratio // "")",
   @sh "pc_expires=\(.prompt_cache.expires_at // "")",
-  @sh "pc_ttl=\(.prompt_cache.ttl // "")",
   @sh "pc_recache=\(.prompt_cache.recache_tokens_if_cold // "")",
   @sh "pc_misses=\(.prompt_cache.misses // 0)",
   @sh "pc_miss_cause=\(.prompt_cache.last_miss_cause.causes[0]? // "")",
@@ -56,10 +54,14 @@ else
 fi
 
 # モデル名とカラー設定（バージョン番号付き）
-# 「Opus 5」のようなメジャーのみの表記と「Opus 4.8」の両方に対応。
+# 「Opus 5」のようなメジャーのみの表記と「Opus 4.8」の両方に対応（Fable も同じ形式）。
 # モデル名直後の数字だけを見るので「Opus 5 (1M context)」の 1M を拾わない。
-version=$(echo "$model" | sed -E 's/.*(Opus|Sonnet|Haiku)[[:space:]]*//' | grep -oE '^[0-9]+(\.[0-9]+)?')
+version=$(echo "$model" | sed -E 's/.*(Fable|Opus|Sonnet|Haiku)[[:space:]]*//' | grep -oE '^[0-9]+(\.[0-9]+)?')
 case "$model" in
+    *Fable*)
+        short_model="Fable${version:+ $version}"
+        MODEL_COLOR='\033[38;5;177m'   # 紫（Opus より上位）
+        ;;
     *Opus*)
         short_model="Opus${version:+ $version}"
         MODEL_COLOR='\033[38;5;208m'   # オレンジ（プレミアム感）
@@ -115,17 +117,18 @@ if _cache_fresh "$git_cache"; then
     # shellcheck source=/dev/null
     . "$git_cache"
 else
-    if git rev-parse --is-inside-work-tree &>/dev/null; then
-        branch=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
+    # スクリプトの実行場所ではなく、セッションの作業フォルダ（workspace.current_dir）で調べる
+    if git -C "$dir_full" rev-parse --is-inside-work-tree &>/dev/null; then
+        branch=$(git -C "$dir_full" symbolic-ref --short HEAD 2>/dev/null || git -C "$dir_full" rev-parse --short HEAD 2>/dev/null)
 
         # 未コミットファイル数（変更+追加+削除）
-        uncommitted_count=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+        uncommitted_count=$(git -C "$dir_full" status --porcelain 2>/dev/null | wc -l | tr -d ' ')
         if [ "$uncommitted_count" -gt 0 ]; then
             git_uncommitted="●${uncommitted_count}"
         fi
 
         # 未プッシュコミット数
-        ahead=$(git rev-list --count '@{upstream}..HEAD' 2>/dev/null || echo "0")
+        ahead=$(git -C "$dir_full" rev-list --count '@{upstream}..HEAD' 2>/dev/null || echo "0")
         if [ "$ahead" -gt 0 ]; then
             git_unpushed="↑${ahead}"
         fi
@@ -378,7 +381,7 @@ if [ "$fast_mode" = "true" ]; then
 fi
 
 # effort: モデルの既定値と違う時だけ表示（= 異常時のみ目立つ）
-# 既定値は公式の Model configuration に従う: Opus/Sonnet/Haiku 5.5 は medium、
+# 既定値は公式の Model configuration に従う: Fable 5.2 と Opus/Sonnet/Haiku 5.5 は medium、
 # Opus 4.7 は xhigh、それ以外の effort 対応モデルは high
 _effort_rank() {
     case "$1" in
@@ -386,6 +389,7 @@ _effort_rank() {
     esac
 }
 case "${model_id}${model}" in
+    *fable-5-2*|*"Fable 5.2"*) effort_default="medium" ;;
     *opus-5-5*|*sonnet-5-5*|*haiku-5-5*|*"Opus 5.5"*|*"Sonnet 5.5"*|*"Haiku 5.5"*) effort_default="medium" ;;
     *opus-4-7*|*"Opus 4.7"*) effort_default="xhigh" ;;
     *) effort_default="high" ;;
@@ -431,12 +435,11 @@ if [ -n "$usage_5h" ] || [ -n "$usage_7d" ]; then
     line2+="${DIM}${ICON_GAUGE}${RESET} "
     if [ -n "$usage_5h" ]; then
         pct_5h=$(printf '%.0f' "$usage_5h")
-        rem_5h=$((100 - pct_5h))
         u5_color=$(_usage_color "$pct_5h")
         _bar "$pct_5h" u5_bar
         reset_label=""
-        [ -n "$resets_5h" ] && reset_label="・$(_format_relative_reset "$resets_5h")"
-        line2+="${u5_color}5h ${u5_bar} ${pct_5h}%${RESET}${DIM}（残${rem_5h}%${reset_label}）${RESET}"
+        [ -n "$resets_5h" ] && reset_label="（$(_format_relative_reset "$resets_5h")）"
+        line2+="${u5_color}5h ${u5_bar} ${pct_5h}%${RESET}${DIM}${reset_label}${RESET}"
         _notify_usage_threshold "5h" "$pct_5h" "$resets_5h"
     fi
     if [ -n "$usage_5h" ] && [ -n "$usage_7d" ]; then
@@ -444,12 +447,11 @@ if [ -n "$usage_5h" ] || [ -n "$usage_7d" ]; then
     fi
     if [ -n "$usage_7d" ]; then
         pct_7d=$(printf '%.0f' "$usage_7d")
-        rem_7d=$((100 - pct_7d))
         u7_color=$(_usage_color "$pct_7d")
         _bar "$pct_7d" u7_bar
         reset_label=""
-        [ -n "$resets_7d" ] && reset_label="・$(_format_relative_reset "$resets_7d")"
-        line2+="${u7_color}7d ${u7_bar} ${pct_7d}%${RESET}${DIM}（残${rem_7d}%${reset_label}）${RESET}"
+        [ -n "$resets_7d" ] && reset_label="（$(_format_relative_reset "$resets_7d")）"
+        line2+="${u7_color}7d ${u7_bar} ${pct_7d}%${RESET}${DIM}${reset_label}${RESET}"
         _notify_usage_threshold "7d" "$pct_7d" "$resets_7d"
     fi
     line2+="  "
@@ -471,77 +473,67 @@ fi
 
 line2+="${PCT_STYLE}${PCT_COLOR}${ICON_BRAIN} ${bar} ${used_pct}%${RESET} ${PCT_COLOR}${used_tok_label}${RESET}\033[37m/${ctx_label}${RESET}"
 
-# 200Kトークン超過
-# 1Mモデル: 200K超は「入力単価2倍ゾーンに入った」という課金情報（想定内なので点滅させない）
-# 200Kモデル: コンテキスト枯渇が近いので従来どおり警告
-if [ "$exceeds_200k" = "true" ]; then
-    if [ "$ctx_size" -ge 1000000 ]; then
-        line2+="  ${YELLOW}${BOLD}2x料金${RESET}"
-    else
-        line2+="  ${BLINK}${BOLD}${RED}⚠ >200K${RESET}"
-    fi
+# 200Kトークン超過（200Kモデルのみ。コンテキスト枯渇が近い）
+# 1Mモデルは200K超でも標準料金になったため、以前の「2x料金」表示は外した
+# （公式 Model configuration、2026-12-02確認）
+if [ "$exceeds_200k" = "true" ] && [ "$ctx_size" -lt 1000000 ]; then
+    line2+="  ${BLINK}${BOLD}${RED}⚠ >200K${RESET}"
 fi
 
 # プロンプトキャッシュ（v2.1.251+ の prompt_cache を優先）
-# hit%: セッション累積ヒット率 / 冷却までの残り時間 / 無駄な再キャッシュ(miss)回数と直近原因
+# 普段は「冷えるまでの時間」だけを出す。次のときだけ情報を足す:
+#   ヒット率が80%未満 / 冷えるまで5分以内（書き直す量も） / 冷えた / 無駄な再キャッシュ(miss)があった
+CACHE_SOON=300
 if [ -n "$pc_present" ] && [ "$pc_observed" = "true" ]; then
+    line2+="  ${DIM}${ICON_CACHE}${RESET}"
     if [ -n "$pc_hit" ]; then
         cache_pct=$(awk -v r="$pc_hit" 'BEGIN { printf "%d", r*100 }')
-        if [ "$cache_pct" -gt 80 ]; then
-            CACHE_COLOR=$GREEN
-        elif [ "$cache_pct" -gt 50 ]; then
-            CACHE_COLOR=$YELLOW
-        else
-            CACHE_COLOR=$RED
+        if [ "$cache_pct" -lt 50 ]; then
+            line2+="${RED}${cache_pct}%${RESET}"
+        elif [ "$cache_pct" -lt 80 ]; then
+            line2+="${YELLOW}${cache_pct}%${RESET}"
         fi
-        line2+="  ${CACHE_COLOR}${ICON_CACHE}${cache_pct}%${RESET}"
-        # TTL（5m / 1h）。冷えた後の再書き込みは 5m なら1.25x、1h なら2x
-        [ -n "$pc_ttl" ] && line2+="${DIM}·${pc_ttl}${RESET}"
     fi
-    if [ "$pc_warm" = "true" ] && [ -n "$pc_expires" ]; then
-        # 冷えると次の送信で全コンテキスト再書き込みになるので、残り時間と書き直す量を出す
-        cold_in=$((pc_expires - now_epoch))
-        recache_label=""
-        if [ -n "$pc_recache" ] && [ "$pc_recache" -gt 0 ] 2>/dev/null; then
-            if [ "$pc_recache" -ge 1000000 ]; then
-                recache_label="$((pc_recache / 1000000)).$(( (pc_recache % 1000000) / 100000 ))M"
-            else
-                recache_label="$((pc_recache / 1000))K"
-            fi
-        fi
-        if [ "$cold_in" -le 0 ]; then
-            # 期限を過ぎていれば、warm が更新される前でも冷えた扱いにする
-            line2+=" ${RED}${BOLD}❄cold${RESET}"
-        elif [ "$cold_in" -le 60 ]; then
-            line2+=" ${YELLOW}${BOLD}あと${cold_in}sで冷却${recache_label:+（${recache_label}書き直し）}${RESET}"
+    # 冷えると次の送信で全コンテキストをキャッシュに書き直す。その量
+    recache_label=""
+    if [ -n "$pc_recache" ] && [ "$pc_recache" -ge 1000 ] 2>/dev/null; then
+        if [ "$pc_recache" -ge 1000000 ]; then
+            recache_label="$((pc_recache / 1000000)).$(( (pc_recache % 1000000) / 100000 ))M"
         else
-            line2+=" ${DIM}$(_format_relative_reset "$pc_expires")${recache_label:+（冷えたら${recache_label}）}${RESET}"
+            recache_label="$((pc_recache / 1000))K"
         fi
+    fi
+    cold_in=0
+    [ "$pc_warm" = "true" ] && [ -n "$pc_expires" ] && cold_in=$((pc_expires - now_epoch))
+    if [ "$cold_in" -le 0 ]; then
+        # 期限を過ぎていれば、warm が更新される前でも冷えた扱いにする
+        line2+=" ${RED}${BOLD}❄cold${recache_label:+（${recache_label}書き直し）}${RESET}"
+    elif [ "$cold_in" -le 60 ]; then
+        line2+=" ${YELLOW}${BOLD}あと${cold_in}sで冷却${recache_label:+（${recache_label}書き直し）}${RESET}"
+    elif [ "$cold_in" -le "$CACHE_SOON" ]; then
+        line2+=" ${YELLOW}$(_format_relative_reset "$pc_expires")で冷却${recache_label:+（${recache_label}書き直し）}${RESET}"
     else
-        line2+=" ${RED}${BOLD}❄cold${RESET}"
+        line2+=" ${DIM}$(_format_relative_reset "$pc_expires")${RESET}"
     fi
     if [ "$pc_misses" -gt 0 ]; then
         line2+=" ${RED}miss${pc_misses}${pc_miss_cause:+(${pc_miss_cause})}${RESET}"
     fi
 else
-    # 旧バージョン/初回応答前: 直近API呼び出しの current_usage から算出
+    # 旧バージョン/初回応答前: 直近API呼び出しの current_usage から算出し、低いときだけ出す
     total_input=$((input_tokens + cache_read + cache_creation))
     if [ "$total_input" -gt 0 ]; then
         cache_pct=$((cache_read * 100 / total_input))
-        if [ "$cache_pct" -gt 60 ]; then
-            CACHE_COLOR=$GREEN
-        elif [ "$cache_pct" -gt 30 ]; then
-            CACHE_COLOR=$YELLOW
-        else
-            CACHE_COLOR=$RED
+        if [ "$cache_pct" -le 30 ]; then
+            line2+="  ${RED}${ICON_CACHE}${cache_pct}%${RESET}"
+        elif [ "$cache_pct" -le 60 ]; then
+            line2+="  ${YELLOW}${ICON_CACHE}${cache_pct}%${RESET}"
         fi
-        line2+="  ${CACHE_COLOR}${ICON_CACHE}${cache_pct}%${RESET}"
     fi
 fi
 
 echo -e "$line2"
 
-# === 3行目: コスト・diff・セッション（常に表示） ===
+# === 3行目: コスト・diff・セッション名（常に表示） ===
 line3="${COLOR_5}${ICON_MONEY}${RESET} "
 
 if [ "$duration_ms" -gt 0 ]; then
@@ -556,30 +548,17 @@ if [ "$duration_ms" -gt 0 ]; then
     line3+="${BOLD}\$${cost_fmt}${RESET}${DIM}/${dur_label}${RESET}"
     # duration_ms が1秒未満だと duration_sec=0 で awk が division by zero になるため除外
     if [ "$duration_sec" -gt 0 ]; then
-        read -r cost_per_hour cost_per_day <<< \
-          "$(awk -v c="$cost" -v s="$duration_sec" \
-             'BEGIN { h=c/(s/3600); printf "%.2f %.2f", h, h*8 }')"
+        cost_per_hour=$(awk -v c="$cost" -v s="$duration_sec" 'BEGIN { printf "%.2f", c/(s/3600) }')
         line3+="  ${DIM}≈${RESET} \$${cost_per_hour}${DIM}/h${RESET}"
-        line3+="  ${DIM}≈${RESET} \$${cost_per_day}${DIM}/8h${RESET}"
     fi
 else
     line3+="${BOLD}\$${cost_fmt}${RESET}"
 fi
 
-# diff（ネット表示付き）
-net_diff=$((lines_added - lines_removed))
-if [ "$net_diff" -ge 0 ]; then
-    net_label="${GREEN}+${net_diff}${RESET}"
-else
-    net_label="${RED}${net_diff}${RESET}"
-fi
-line3+="  ${COLOR_4}${ICON_DIFF}${RESET} ${GREEN}+${lines_added}${RESET} ${RED}-${lines_removed}${RESET} ${DIM}(net ${RESET}${net_label}${DIM})${RESET}"
+# diff
+line3+="  ${COLOR_4}${ICON_DIFF}${RESET} ${GREEN}+${lines_added}${RESET} ${RED}-${lines_removed}${RESET}"
 
-# セッション名 or セッションID
-if [ -n "$session_name" ]; then
-    line3+="  ${DIM}${session_name}${RESET}"
-elif [ -n "$session_id" ]; then
-    line3+="  ${DIM}#${session_id}${RESET}"
-fi
+# セッション名（名前がないときは何も出さない）
+[ -n "$session_name" ] && line3+="  ${DIM}${session_name}${RESET}"
 
 echo -e "$line3"

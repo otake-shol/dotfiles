@@ -201,6 +201,10 @@ test("本文の量・alt・色の直書き・手書きSVG・フッターURLを�
   for (const rule of ["slide/image-alt", "slide/inline-color", "slide/hand-svg", "slide/footer-url"]) {
     assert.ok(rules.includes(rule), `${rule} を検出しない: ${rules.join(", ")}`);
   }
+  const emoji = lintDeck(parseDeck(deckOf(["# 絵文字を並べたスライドの例\n\n- 🚀 速い\n- ✅ 安全\n- 1️⃣ 手順\n\n<!-- 話す -->"]))).issues.find((entry) => entry.rule === "slide/emoji");
+  assert.match(emoji.message, /3個/);
+  // 文字として表示される記号とコード内の絵文字は対象外
+  assert.ok(!rulesOf(deckOf(["# 記号を使うスライドの例\n\n- 入力 → 出力 ✓\n- 第1章 © 2026\n\n```\nconsole.log(\"🚀\")\n```\n\n<!-- 話す -->"])).includes("slide/emoji"));
   const background = "![bg right:40%](photo.jpg)\n\n# 背景画像はaltを求めない\n\n<!-- 話す -->";
   assert.ok(!rulesOf(deckOf([background])).includes("slide/image-alt"));
 });
@@ -364,6 +368,10 @@ test(
             // 試運転（2026-11-29）で図のラベルがSVGの端で切れたが、描画検査はerror 0だった
             "# 図のラベルが切れる例\n\n<svg width=\"400\" height=\"200\" viewBox=\"0 0 400 200\"><text x=\"300\" y=\"100\" font-size=\"28\">次の担当が確かめる</text></svg>",
             "# 図のラベルが収まる例\n\n<svg width=\"400\" height=\"200\" viewBox=\"0 0 400 200\"><text x=\"20\" y=\"100\" font-size=\"28\">収まるラベル</text></svg>",
+            // AI生成の定型: 広い字間、1辺だけの線＋角丸、色が連続して変わる背景
+            "# 装飾の定型を並べた例\n\n<p style=\"letter-spacing:0.2em\">字間を広げた日本語の本文</p>\n\n<div style=\"border-left:4px solid currentColor;border-radius:8px;padding:8px\">左だけ線のカード</div>\n\n<div style=\"background:linear-gradient(135deg, rgb(102,126,234), rgb(118,75,162));padding:8px\">紫の背景</div>",
+            // 対象外: 欧文の広い字間、角丸のない線、4辺の線＋角丸、同じ位置で切り替わる帯、テーマの引用
+            "# 装飾の定型に当たらない例\n\n<p style=\"letter-spacing:0.2em\">TRACKED LABEL</p>\n\n<div style=\"border-left:4px solid currentColor;padding:8px\">角丸のない線</div>\n\n<div style=\"border:2px solid currentColor;border-radius:8px;padding:8px\">4辺の線</div>\n\n<div style=\"background:linear-gradient(rgb(102,126,234) 0 6px, rgb(240,240,240) 6px);padding:8px\">同じ位置で切り替わる帯</div>\n\n> テーマの引用",
           ],
           "marp: true\ntheme: otake-visual\npaginate: true",
         ),
@@ -377,7 +385,11 @@ test(
       assert.ok(found("render/clipped", 4), JSON.stringify(result.issues, null, 2));
       assert.ok(!found("render/clipped", 5), JSON.stringify(result.issues, null, 2));
       assert.ok(result.issues.some((entry) => entry.rule === "render/lang"));
-      assert.equal(result.shots.length, 5);
+      for (const rule of ["render/tracking", "render/side-stripe", "render/gradient"]) {
+        assert.ok(found(rule, 6), `${rule} を検出しない: ${JSON.stringify(result.issues, null, 2)}`);
+        assert.ok(!found(rule, 7), `${rule} を誤検出: ${JSON.stringify(result.issues, null, 2)}`);
+      }
+      assert.equal(result.shots.length, 7);
       assert.ok(result.shots.every((path) => existsSync(path)));
       assert.ok(existsSync(result.sheet));
     } finally {

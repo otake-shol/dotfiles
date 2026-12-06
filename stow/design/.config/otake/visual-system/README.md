@@ -55,6 +55,9 @@ ovs deck rules                                             # ルールと根拠
 `check` はMarpでbareテンプレートのHTMLを作り、ヘッドレスChromeを
 DevTools Protocolのパイプで操作して、はみ出し・枠（図のSVGを含む）での切れ・フッターやページ番号との衝突・
 重なり・最終行の孤立・小さな文字・コントラスト・画像切れ・フォント未導入を測る。
+AI生成の定型になりやすい装飾も測る。日本語の広すぎる字間（`render/tracking`）、
+1辺だけの太い境界線と角丸の組み合わせ（`render/side-stripe`）、色が連続して変わるグラデーション（`render/gradient`）が対象。
+絵文字は `lint` が `slide/emoji` で知らせる。
 追加の依存はなく、Chrome系ブラウザとmarpがあれば動く。errorがあると終了コード1を返す。
 配布用の資料は `--mode read` で本文量の目安を切り替える。
 `motion` はMarpの標準（bespoke）テンプレートでHTMLを作り、1ステップずつ進めて遷移の途中と終わりを撮影する。

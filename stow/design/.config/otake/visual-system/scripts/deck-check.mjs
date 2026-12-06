@@ -24,6 +24,11 @@ export const MIN_SECONDARY_PX = 14;
 /** WCAG 2.2 AA（1.4.3）のコントラスト比。大きな文字は3:1 */
 export const CONTRAST_NORMAL = 4.5;
 export const CONTRAST_LARGE = 3;
+/** 日本語の字間の上限（em）。テーマの最大は0.06em。0.1emを超えると単語のまとまりが崩れて読みにくい */
+export const TRACKING_MAX_EM = 0.1;
+/** 1辺だけの境界線とみなす太さの下限（px）と、他の3辺に許す太さの上限（px） */
+export const STRIPE_MIN_PX = 3;
+export const STRIPE_OTHER_MAX_PX = 1;
 /** 25%表示の確認用一覧。1枚320×180px（1280×720の25%） */
 const SHEET_COLUMNS = 4;
 const SHEET_SCALE = 0.25;
@@ -39,6 +44,9 @@ export const renderRules = {
   "render/orphan": { severity: "warn", summary: "最終行に1〜2文字だけ残る" },
   "render/small-text": { severity: "warn", summary: "投影で読みにくい小さな文字" },
   "render/contrast": { severity: "warn", summary: "文字と背景のコントラスト不足（WCAG AA）" },
+  "render/tracking": { severity: "warn", summary: "日本語の字間が広すぎる" },
+  "render/side-stripe": { severity: "warn", summary: "1辺だけの太い境界線と角丸の組み合わせ" },
+  "render/gradient": { severity: "warn", summary: "色が連続して変わるグラデーション" },
   "render/font-missing": { severity: "warn", summary: "指定フォントが未導入でフォールバック表示" },
   "render/lang": { severity: "warn", summary: "html要素のlangが日本語でない" },
 };
@@ -249,6 +257,21 @@ async function measureDeck(config) {
         add("render/small-text", `「${snippet(text)}」${smallest.toFixed(1)}px（${secondary ? "補助情報" : "本文"}の下限${minimum}px）`, box);
       }
 
+      // 日本語の字間。欧文だけのラベルは字間を広げる組み方があるため対象外
+      const japanese = /[\u3040-\u30ff\u3400-\u9fff]/;
+      const widest = Math.max(
+        0,
+        ...[...entry.parents]
+          .filter((parent) => entry.chars.some((item) => item.parent === parent && japanese.test(item.char)))
+          .map((parent) => {
+            const parentStyle = styleOf(parent);
+            return (parseFloat(parentStyle.letterSpacing) || 0) / (parseFloat(parentStyle.fontSize) || 1);
+          }),
+      );
+      if (widest > config.trackingMaxEm + 0.005) {
+        add("render/tracking", `「${snippet(text)}」の字間${widest.toFixed(2)}em（日本語の上限${config.trackingMaxEm}em）`, box);
+      }
+
       // 見出しの行数と最終行の孤立
       const inCode = Boolean(element.closest("pre, code"));
       if (/^H1$/.test(element.tagName) && lines.length > 2) {
@@ -346,6 +369,77 @@ async function measureDeck(config) {
       if (box.width === 0 || box.height === 0) continue;
       if (outside(box, sRect, 2) && !(element.parentElement && element.parentElement !== section && outside(element.parentElement.getBoundingClientRect(), sRect, 2))) {
         add("render/overflow", `${element.tagName.toLowerCase()}${element.className && typeof element.className === "string" ? `.${element.className.trim().split(/\s+/).join(".")}` : ""} の枠が${describe(box, sRect)}はみ出す`, box);
+      }
+    }
+
+    // 装飾の定型: 1辺だけの太い境界線＋角丸、色が連続して変わるグラデーション
+    const nameOf = (element) =>
+      `${element.tagName.toLowerCase()}${element.className && typeof element.className === "string" && element.className.trim() ? `.${element.className.trim().split(/\s+/).join(".")}` : ""}`;
+    const splitTop = (value) => {
+      const parts = [];
+      let depth = 0;
+      let current = "";
+      for (const char of value) {
+        if (char === "(") depth += 1;
+        if (char === ")") depth -= 1;
+        if (char === "," && depth === 0) {
+          parts.push(current.trim());
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+      if (current.trim()) parts.push(current.trim());
+      return parts;
+    };
+    // 隣り合う色が同じ位置で切り替わる帯（縞・塗り分け）は対象外にし、色が連続して変わるものだけ拾う
+    const smoothGradient = (image) => {
+      for (const part of splitTop(image)) {
+        const open = part.indexOf("(");
+        if (!/^(repeating-)?(linear|radial|conic)-gradient$/.test(part.slice(0, open)) || !part.endsWith(")")) continue;
+        const stops = splitTop(part.slice(open + 1, -1))
+          .map((item) => /^([a-z-]+\([^)]*\))\s*(.*)$/i.exec(item))
+          .filter(Boolean)
+          .map((match) => ({ color: match[1], positions: match[2].split(/\s+/).filter(Boolean) }));
+        for (let i = 0; i + 1 < stops.length; i += 1) {
+          const [a, b] = [stops[i], stops[i + 1]];
+          if (a.color === b.color) continue;
+          const end = a.positions.at(-1);
+          const start = b.positions[0];
+          if (end === undefined || start === undefined || parseFloat(end) !== parseFloat(start)) return true;
+        }
+      }
+      return false;
+    };
+    const sides = [
+      { name: "左", key: "Left", corners: ["borderTopLeftRadius", "borderBottomLeftRadius"] },
+      { name: "右", key: "Right", corners: ["borderTopRightRadius", "borderBottomRightRadius"] },
+      { name: "上", key: "Top", corners: ["borderTopLeftRadius", "borderTopRightRadius"] },
+      { name: "下", key: "Bottom", corners: ["borderBottomLeftRadius", "borderBottomRightRadius"] },
+    ];
+    for (const element of [section, ...section.querySelectorAll("*")]) {
+      if (element.hasAttribute("data-ovs-check") || (element !== section && (isChrome(element) || element.closest("svg svg")))) continue;
+      const box = element.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) continue;
+      const elementStyle = styleOf(element);
+      const widths = sides.map((side) => {
+        const color = parseColor(elementStyle[`border${side.key}Color`]);
+        return color && color.a > 0 ? parseFloat(elementStyle[`border${side.key}Width`]) || 0 : 0;
+      });
+      const thick = widths.indexOf(Math.max(...widths));
+      const radius = Math.max(...sides[thick].corners.map((corner) => parseFloat(elementStyle[corner]) || 0));
+      if (
+        widths[thick] >= config.stripeMinPx &&
+        widths.every((width, index) => index === thick || width <= config.stripeOtherMaxPx) &&
+        radius > 0
+      ) {
+        add("render/side-stripe", `${nameOf(element)} の${sides[thick].name}だけに${Math.round(widths[thick])}pxの線＋角丸${Math.round(radius)}px`, box);
+      }
+      for (const pseudo of [null, "::before", "::after"]) {
+        const image = (pseudo ? getComputedStyle(element, pseudo) : elementStyle).backgroundImage;
+        if (image && image !== "none" && smoothGradient(image)) {
+          add("render/gradient", `${nameOf(element)}${pseudo ?? ""} の背景がグラデーション`, box);
+        }
       }
     }
 
@@ -501,6 +595,9 @@ export async function checkDeck(markdownPath, options = {}) {
       minSecondaryPx: MIN_SECONDARY_PX,
       contrastNormal: CONTRAST_NORMAL,
       contrastLarge: CONTRAST_LARGE,
+      trackingMaxEm: TRACKING_MAX_EM,
+      stripeMinPx: STRIPE_MIN_PX,
+      stripeOtherMaxPx: STRIPE_OTHER_MAX_PX,
     };
     const report = await withPage(pathToFileURL(htmlPath).href, { width: 1280, height: 720 }, async (page) => {
       const measured = await page.evaluate(`(${measureDeck.toString()})(${JSON.stringify(config)})`);

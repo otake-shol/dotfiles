@@ -131,6 +131,8 @@ const PREDICATE_ENDING =
   /(?:する|した|します|しました|です|でした|ます|である|だ|れる|られる|ない|たい|ている|ていた|[るくすむぐぶ]|[^どこそもょ]う)$/;
 // 本文で読点の要否を確認する助詞（ユーザーの資料文体ルール）
 const PARTICLE_COMMA = /(は、|を、|が、|で、|など、)/g;
+// 絵文字として表示される文字。✓ や → など文字として表示される記号は含めない
+const EMOJI = /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F|[0-9#*]\uFE0F?\u20E3/gu;
 const LITERAL_COLOR =
   /(?:^|;)\s*(?:color|background(?:-color)?|fill|stroke|border(?:-[a-z]+)?-color)\s*:\s*(?:#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|(?:red|blue|green|black|white|gray|grey|orange|yellow|purple|pink)\b)/i;
 const IMAGE_KEYWORDS =
@@ -216,6 +218,11 @@ export const deckRules = {
     severity: "warn",
     summary: "style属性に色を直接書いている",
     why: "色はテーマのクラスとトークンに任せる。必要な表現が未実装ならテーマを直す",
+  },
+  "slide/emoji": {
+    severity: "warn",
+    summary: "絵文字を使っている",
+    why: "絵文字の装飾はAI生成の定型に見え、OSごとに形も変わる。アイコンは `ovs` のアイコンか図に置き換える",
   },
   "slide/hand-svg": {
     severity: "info",
@@ -767,6 +774,10 @@ export function lintDeck(deck, options = {}) {
     }
     if (slide.styles.some((style) => LITERAL_COLOR.test(style))) {
       issues.push(issue("slide/inline-color", slide, `${label}: style属性の色指定をクラスかトークン（var(--ovs-*)）へ置き換える`));
+    }
+    const emoji = [slide.title, slide.bodyText, slide.header, slide.footer].join("\n").match(EMOJI) ?? [];
+    if (emoji.length) {
+      issues.push(issue("slide/emoji", slide, `${label}: ${[...new Set(emoji)].slice(0, 5).join(" ")}（${emoji.length}個）をアイコンか文字に置き換える`));
     }
     if (slide.hasSvg) {
       issues.push(issue("slide/hand-svg", slide, `${label}: 実データのチャートなら ovs chart で生成した画像に置き換える`));

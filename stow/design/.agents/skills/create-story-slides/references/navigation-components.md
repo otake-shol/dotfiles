@@ -41,7 +41,7 @@ Define one phase map before planning individual slides:
 |---|---|
 | `navigator_id` | Use `N01` in planning metadata. |
 | `phase_id` | Use a short stable identifier that does not appear in audience-facing copy. |
-| `label` | Use a concise audience-facing label; keep wording and order unchanged throughout the deck. |
+| `label` | Use a concise audience-facing label that tells a first-time listener what the phase covers on its own; keep wording and order unchanged throughout the deck. Do not use community slang or a nickname (`草`), a spoken filler (`そもそも`), or a catch-all word (`中身`); name the subject (`dotfilesとは`) or the content (`1年の記録`). |
 | `order` | Define one unambiguous order from 1 through the final phase. |
 
 Use three derived visual states:

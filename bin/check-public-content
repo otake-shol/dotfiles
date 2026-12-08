@@ -107,7 +107,8 @@ class Scanner:
         if restriction:
             self.report(path, restriction, commit=commit)
             return
-        if mode == "120000":
+        if mode in ("120000", "160000"):
+            # symlink は辿らない。160000 はサブモジュール参照（別リポジトリのコミット）で、読める内容が無い。
             return
         cache_key = (oid, Path(path).name == ".gitconfig")
         if cache_key in self.seen_blobs:

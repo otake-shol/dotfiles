@@ -162,6 +162,27 @@ class PublicContentTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(merge[:12], result.stderr)
 
+    def test_submodule_gitlinks_are_skipped_but_paths_and_files_still_checked(self):
+        gitlink = "53fe045906df8eeb07cb77b078fc93acda6c90b8"
+        self.write("clean.md", "ordinary public documentation\n")
+        self.git("add", "clean.md")
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{gitlink},vendor/plugin")
+        staged = self.check("--index")
+        self.assertEqual(staged.returncode, 0, staged.stderr)
+        head = self.git("commit", "-qm", "add submodule") and self.git("rev-parse", "HEAD").stdout.strip()
+        pushed = self.check("--pre-push", f"refs/heads/main {head} refs/heads/main {'0' * 40}\n")
+        self.assertEqual(pushed.returncode, 0, pushed.stderr)
+        self.assertNotIn("Traceback", pushed.stderr)
+
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{gitlink},auth.json")
+        self.write("leak.md", "family-private-phrase\n")
+        self.git("add", "leak.md")
+        result = self.check("--index")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertIn("authentication file", result.stderr)
+        self.assertIn("leak.md", result.stderr)
+
     def test_installed_hook_blocks_real_push_before_remote_update(self):
         (self.repo / "bin").mkdir()
         shutil.copyfile(CHECK, self.repo / "bin/check-public-content")

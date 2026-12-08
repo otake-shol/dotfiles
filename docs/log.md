@@ -1,5 +1,9 @@
 # docs の更新履歴
 
+## 2026-12-07
+
+* **Add** software-factory-line.md を追加した。Issue を起点に worktree・実装・ゲート・独立検証・PR 作成をつなぐ /factory コマンドの工程と担当、設計の理由、未整備の範囲を記録した。
+
 ## 2026-11-29
 
 * **Add** claude-code-cost.md を追加した。全セッションで読まれる CLAUDE.md から fast mode・prompt cache・料金の目安を移し、CLAUDE.md には参照だけを残した。

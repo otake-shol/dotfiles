@@ -183,6 +183,49 @@ class PublicContentTest(unittest.TestCase):
         self.assertIn("authentication file", result.stderr)
         self.assertIn("leak.md", result.stderr)
 
+    def add_remote(self, name):
+        remote = Path(self.rules_dir.name) / f"{name}.git"
+        self.git("init", "--bare", "--template=", str(remote))
+        self.git("remote", "add", name, str(remote))
+        return remote
+
+    def test_new_branch_push_skips_history_already_on_the_single_remote(self):
+        self.add_remote("origin")
+        self.write("old.md", "family-private-phrase\n")
+        self.commit("published history")
+        self.write("old.md", "removed\n")
+        self.commit("remove content")
+        self.git("push", "-q", "origin", "HEAD:refs/heads/main")
+        self.git("checkout", "-qb", "topic")
+        self.write("new.md", "ordinary public documentation\n")
+        clean = self.commit("clean topic")
+        zero = "0" * 40
+        result = self.check("--pre-push", f"refs/heads/topic {clean} refs/heads/topic {zero}\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        self.write("leak.md", "family-private-phrase\n")
+        leak = self.commit("leaking topic")
+        result = self.check("--pre-push", f"refs/heads/topic {leak} refs/heads/topic {zero}\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("leak.md", result.stderr)
+        self.assertIn(leak[:12], result.stderr)
+
+    def test_new_branch_push_scans_full_history_with_several_or_unfetched_remotes(self):
+        self.write("old.md", "family-private-phrase\n")
+        self.commit("history")
+        self.write("old.md", "removed\n")
+        self.commit("remove content")
+        self.git("checkout", "-qb", "topic")
+        self.write("new.md", "ordinary public documentation\n")
+        clean = self.commit("clean topic")
+        stdin = f"refs/heads/topic {clean} refs/heads/topic {'0' * 40}\n"
+        self.add_remote("origin")
+        self.assertNotEqual(self.check("--pre-push", stdin).returncode, 0)
+        self.git("push", "-q", "origin", "HEAD~1:refs/heads/main")
+        self.assertEqual(self.check("--pre-push", stdin).returncode, 0)
+        self.add_remote("mirror")
+        self.assertNotEqual(self.check("--pre-push", stdin).returncode, 0)
+
     def test_installed_hook_blocks_real_push_before_remote_update(self):
         (self.repo / "bin").mkdir()
         shutil.copyfile(CHECK, self.repo / "bin/check-public-content")

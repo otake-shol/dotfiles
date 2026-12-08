@@ -153,13 +153,24 @@ def commit_tree(commit):
     return split_nul(run_git(["ls-tree", "-r", "-z", commit]).stdout)
 
 
+def published_exclusions():
+    """Skip commits already on the remote when a new branch is pushed.
+
+    Only when exactly one remote is configured: with several remotes, a commit that
+    exists on another remote is not necessarily public, so the full history is scanned.
+    """
+    remotes = run_git(["remote"], text=True).stdout.split()
+    return ["--not", f"--remotes={remotes[0]}"] if len(remotes) == 1 else []
+
+
 def scan_push(scanner):
     refs = [line.split() for line in sys.stdin.read().splitlines() if line.split()]
     commits = []
     for local_ref, local_sha, _remote_ref, remote_sha, *_ in refs:
         if local_sha == ZERO_SHA:
             continue
-        args = ["rev-list", local_sha] if remote_sha == ZERO_SHA else ["rev-list", f"{remote_sha}..{local_sha}"]
+        args = (["rev-list", local_sha, *published_exclusions()] if remote_sha == ZERO_SHA
+                else ["rev-list", f"{remote_sha}..{local_sha}"])
         result = run_git(args, text=True, check=False)
         if result.returncode:
             result = run_git(["rev-list", local_sha], text=True)

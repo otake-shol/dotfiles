@@ -226,6 +226,16 @@ class PublicContentTest(unittest.TestCase):
         self.add_remote("mirror")
         self.assertNotEqual(self.check("--pre-push", stdin).returncode, 0)
 
+    def test_new_branch_push_scans_full_history_when_remote_name_is_a_glob(self):
+        self.write("old.md", "family-private-phrase\n")
+        self.commit("history")
+        self.write("old.md", "removed\n")
+        head = self.commit("remove content")
+        self.git("config", "remote.o*.url", str(Path(self.rules_dir.name) / "glob.git"))
+        self.git("update-ref", "refs/remotes/other/main", head)
+        result = self.check("--pre-push", f"refs/heads/topic {head} refs/heads/topic {'0' * 40}\n")
+        self.assertNotEqual(result.returncode, 0)
+
     def test_installed_hook_blocks_real_push_before_remote_update(self):
         (self.repo / "bin").mkdir()
         shutil.copyfile(CHECK, self.repo / "bin/check-public-content")

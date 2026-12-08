@@ -160,7 +160,10 @@ def published_exclusions():
     exists on another remote is not necessarily public, so the full history is scanned.
     """
     remotes = run_git(["remote"], text=True).stdout.split()
-    return ["--not", f"--remotes={remotes[0]}"] if len(remotes) == 1 else []
+    # --remotes=<name> is a glob: a name with glob characters could match other remotes' refs.
+    if len(remotes) != 1 or any(char in remotes[0] for char in "*?[\\"):
+        return []
+    return ["--not", f"--remotes={remotes[0]}"]
 
 
 def scan_push(scanner):

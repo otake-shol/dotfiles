@@ -101,7 +101,7 @@
     "defaultMode": "auto",
     "disableBypassPermissionsMode": "disable"
   },
-  "model": "opus",
+  "model": "claude-fable-5-2",
   "enableAllProjectMcpServers": false,
   "hooks": {
     "PreToolUse": [

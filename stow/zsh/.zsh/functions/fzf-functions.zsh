@@ -14,15 +14,15 @@ fshow() {
     --bind 'enter:execute(echo {} | grep -o "[a-f0-9]\{7,\}" | head -1 | xargs git show --color=always | less -R)'
 }
 
-# fvim - ファイルをfzfで選択してnvimで開く
+# fvim - ファイルをfzfで選択してエディタで開く
 fvim() {
   local file
   file=$(fzf --preview 'bat --color=always --style=numbers --line-range=:300 {}' \
              --preview-window=right:60%) || return 0
-  [[ -n "$file" ]] && nvim "$file"
+  [[ -n "$file" ]] && "${EDITOR:-vim}" "$file"
 }
 
-# fp - ファイルをfzfでプレビュー（yazi代替）
+# fp - ファイルをfzfでプレビュー
 fp() {
   local file
   file=$(fzf --preview 'bat --color=always --style=numbers --line-range=:500 {}' \
@@ -86,6 +86,6 @@ fgst() {
   selected=$(git status -s | fzf --preview 'echo {} | awk "{print \$2}" | xargs git diff --color=always') || return 0
   [[ -n "$selected" ]] && {
     file=$(echo "$selected" | awk '{print $2}')
-    nvim "$file"
+    "${EDITOR:-vim}" "$file"
   }
 }

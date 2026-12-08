@@ -17,17 +17,15 @@ brew "gh"                          # GitHub公式CLI
 brew "git-secrets"                 # APIキー誤コミット防止(グローバルhook)
 brew "git-delta"                   # diff表示: side-by-side+シンタックスハイライト
 
-# --- ランタイム・エディタ ---
+# --- ランタイム ---
 brew "asdf"                        # Node/Python/Terraform統一管理(.tool-versions)
 brew "node"                        # OVS・Codex MCP等のJavaScript CLI実行基盤
-brew "neovim"                      # 軽微な編集・git commit用
 
 # --- シェル・ターミナル ---
 brew "atuin"                       # SQLite履歴+fuzzy検索(Ctrl+R代替)
 brew "fzf"                         # 汎用fuzzy finder
 brew "zoxide"                      # 学習型cd
 brew "direnv"                      # ディレクトリ別.envrc自動読み込み
-brew "yazi"                        # Rust製TUIファイラー
 
 # --- モダンCLI ---
 brew "bat"                         # cat代替: ハイライト+行番号+Git統合
@@ -72,10 +70,6 @@ brew "whisper.cpp"                 # ローカル音声文字起こし(C++高速
 # --- メインエディタ・IDE ---
 cask "orca"                        # メインIDE(worktree・AIエージェント・ターミナル管理)
 
-# --- ターミナル ---
-cask "ghostty"                     # Zig製高速ターミナル(GPU描画+TokyoNight)
-cask "cmux"                        # Ghosttyベース(AI通知+組み込みブラウザ)
-
 # --- 必須ユーティリティ ---
 cask "1password"                   # パスワードマネージャー(SSH鍵管理統合)
 cask "1password-cli"               # 1Passwordシークレット取得
@@ -100,16 +94,10 @@ cask "discord"                     # コミュニティ・ボイスチャット
 cask "zoom"                        # Web会議(顧客ヒアリング・初回導入はsudo要=通常ターミナルで実行)
 mas "LINE", id: 539883307          # メッセージング(個人/家族・Mac App Store版・要mas)
 
-# --- デザイン・開発 ---
-cask "figma"                       # デザイン+プロトタイピング
-cask "blender"                     # 3Dモデリング・アニメーション・レンダリング
-cask "cursor"                      # 補助エディタ(AI機能統合)
-cask "zed"                         # 補助エディタ(コード閲覧・レビュー用)
+# --- 開発・AI ---
 cask "claude"                      # Claudeデスクトップアプリ(公式チャットGUI)
 cask "claude-code@latest"          # Claude Code CLI(公式cask・claudeバイナリ・即時最新)
 cask "codex"                       # OpenAI Codex CLI(デスクトップ版はbootstrapで導入)
-cask "google-gemini"               # Google純正Geminiデスクトップアプリ(arm64+macOS15以降)
-cask "grok-bot"                    # Grok Botデスクトップアプリ(AIエージェント)
 # cask "muse"                      # Meta Muse: 署名付きURLのためHomebrewで無効化中(2026-10-01)
 # 手動導入: https://ai.meta.com/muse/download/ (macOS 14以降)
 cask "orbstack"                    # Docker Desktop代替(軽量+高速)

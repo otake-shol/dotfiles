@@ -8,7 +8,7 @@
 #   plugins.zsh - Oh My Zsh プラグイン
 #   core.zsh    - 基本設定・オプション
 #   lazy.zsh    - 遅延読み込み（asdf, atuin, direnv）
-#   tools.zsh   - ツール設定（fzf, zoxide, yazi）
+#   tools.zsh   - ツール設定（fzf, zoxide）
 #
 # プロファイリング有効化（デバッグ時のみ）
 # zmodload zsh/zprof
@@ -24,7 +24,7 @@ fi
 # 環境変数（モジュール読み込み前に設定）
 # ========================================
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
-export PATH="${HOME}/.local/bin:/Applications/cmux.app/Contents/Resources/bin:${PATH}"
+export PATH="${HOME}/.local/bin:${PATH}"
 
 # fd上限引き上げ（Codex等がsubmodule多数のリポジトリでEMFILEを起こす対策）
 ulimit -n 65536

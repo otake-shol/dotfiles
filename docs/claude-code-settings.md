@@ -14,8 +14,7 @@ tags: [claude-code, settings]
 | Hook | イベント | 用途 |
 |------|---------|------|
 | auto-format.sh | PostToolUse (Edit\|Write) | Prettier/shfmtで自動フォーマット |
-| notify.sh | Notification | cmux/macOS通知 |
-| cmux claude-hook | SessionStart / Stop | cmuxへのセッション開始・終了通知 |
+| notify.sh | Notification | macOS通知 |
 | remote-session-check.sh | SessionStart (startup) | claude.ai/code 側に溜まったリモートセッションの検知 |
 | Orca の agent hook | ほぼ全イベント | Orca へのエージェント状態の通知（Orca が自動で書き込む。手で編集しない） |
 | プロンプト型 | PreCompact | コンパクション前に重要情報を要約 |

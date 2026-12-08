@@ -1,5 +1,9 @@
 # docs の更新履歴
 
+## 2026-12-09
+
+* **Update** claude-code-settings.md の Hooks の表から cmux を外した。cmux と Ghostty を使わなくなり、設定とフックを dotfiles から削除したため。
+
 ## 2026-12-07
 
 * **Add** software-factory-line.md を追加した。Issue を起点に worktree・実装・ゲート・独立検証・PR 作成をつなぐ /factory コマンドの工程と担当、設計の理由、未整備の範囲を記録した。

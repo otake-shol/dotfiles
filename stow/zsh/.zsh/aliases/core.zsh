@@ -89,9 +89,7 @@ alias less="bat --paging=always"     # ページャーとして使用
 # ========================================
 
 # エディタ・ビューア
-alias vim="nvim"
-alias vi="nvim"
-alias v="nvim"
+alias v="vim"
 alias view="bat"                   # 軽量ファイル閲覧
 
 # コマンド置換

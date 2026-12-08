@@ -4,9 +4,9 @@
 NC='\033[0m'
 
 # --- ターミナル内の編集・Gitメッセージ入力（主要IDEはOrca） ---
-export EDITOR="nvim"
-export VISUAL="nvim"
-export GIT_EDITOR="nvim"
+export EDITOR="vim"
+export VISUAL="vim"
+export GIT_EDITOR="vim"
 
 # --- manページをbatでカラー表示 ---
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"

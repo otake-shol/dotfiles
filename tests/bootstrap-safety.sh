@@ -30,8 +30,6 @@ fail() {
 }
 
 mkdir -p "$TEST_HOME" "$FAKE_BIN"
-# テーマ取得のネットワークアクセスを避け、Stowと設定分離だけを検証する。
-mkdir -p "$TEST_HOME/.local/share/nvim/site/pack/colors/start/tokyonight.nvim"
 : > "$TEST_HOME/.dotfiles-macos-defaults-applied"
 : > "$STOW_TEST_LOG"
 

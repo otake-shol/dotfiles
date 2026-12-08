@@ -139,14 +139,6 @@
     ],
     "SessionStart": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "cmux claude-hook session-start"
-          }
-        ]
-      },
-      {
         "matcher": "startup",
         "hooks": [
           {
@@ -176,14 +168,6 @@
       }
     ],
     "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "cmux claude-hook stop"
-          }
-        ]
-      },
       {
         "hooks": [
           {

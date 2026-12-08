@@ -414,14 +414,6 @@ else
         echo -e "${GREEN}✓ git-secrets${NC}"
     fi
 
-    # --- Neovim TokyoNight ---
-    TOKYONIGHT_DIR="$HOME/.local/share/nvim/site/pack/colors/start/tokyonight.nvim"
-    if [ ! -d "$TOKYONIGHT_DIR" ]; then
-        mkdir -p "$(dirname "$TOKYONIGHT_DIR")"
-        git clone --depth=1 https://github.com/folke/tokyonight.nvim "$TOKYONIGHT_DIR"
-        echo -e "${GREEN}✓ Neovim TokyoNight${NC}"
-    fi
-
     # --- bat テーマキャッシュ構築（テーマ自体はStowで展開済み） ---
     bat cache --build 2>/dev/null || true
 fi

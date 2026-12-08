@@ -1,4 +1,4 @@
-# tools.zsh - ツール設定（fzf, zoxide, yazi）
+# tools.zsh - ツール設定（fzf, zoxide）
 
 # --- fzf ---
 # TokyoNightテーマ + プレビュー設定
@@ -21,7 +21,7 @@ export FZF_DEFAULT_OPTS="
 export FZF_CTRL_T_COMMAND="fd --type f --hidden --exclude .git"
 export FZF_CTRL_T_OPTS="
   --preview 'bat --color=always --style=numbers --line-range=:200 {}'
-  --bind 'ctrl-e:execute(nvim {})+abort'
+  --bind 'ctrl-e:execute(${EDITOR:-vim} {})+abort'
 "
 
 # Alt+C: ディレクトリ移動（fdで高速化）
@@ -48,16 +48,6 @@ if command -v zoxide &>/dev/null; then
   source "$_zoxide_cache"
   unset _zoxide_cache
 fi
-
-# --- yazi ---
-function y() {
-  local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
-  yazi "$@" --cwd-file="$tmp"
-  if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-    builtin cd -- "$cwd"
-  fi
-  rm -f -- "$tmp"
-}
 
 # --- direnv ---
 # プロジェクトごとの環境変数自動切替

@@ -9,7 +9,7 @@ dotfiles/
 ├── bootstrap.sh       # 初回セットアップ
 ├── Makefile           # Stow 操作（install/check/lint/doctor）
 ├── Brewfile           # Homebrew パッケージ定義
-└── stow/              # Stow パッケージ（claude/ghostty/zsh など）
+└── stow/              # Stow パッケージ（claude/git/zsh など）
 ```
 
 各 `stow/<pkg>/` 配下の構造は `$HOME` にミラーされる。`stow/claude/.claude/` → `~/.claude/`。

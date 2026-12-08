@@ -66,6 +66,6 @@ recent() {
   file=$(fd --type f --hidden --exclude .git --changed-within "${days}d" 2>/dev/null | \
     fzf --preview 'bat --color=always --style=numbers --line-range=:100 {}' \
         --header "最近${days}日間に編集されたファイル")
-  [[ -n "$file" ]] && nvim "$file"
+  [[ -n "$file" ]] && "${EDITOR:-vim}" "$file"
 }
 

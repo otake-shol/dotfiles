@@ -10,9 +10,7 @@ Orcaを主要エディタ・IDEとするmacOS向けの個人開発環境設定�
 | ツール | 用途 |
 | --- | --- |
 | **Orca** | 日常の開発、worktree管理、AIエージェント実行、内蔵ターミナル・ブラウザ |
-| **Neovim** | ターミナル内の軽微な編集、Gitのメッセージ入力（`EDITOR`・`VISUAL`・`GIT_EDITOR`） |
-| **Cursor / Zed** | 補助的な編集、コード閲覧・レビュー |
-| **Ghostty / cmux** | 独立したターミナル作業 |
+| **Vim（macOS標準）** | Gitのメッセージ入力（`EDITOR`・`VISUAL`・`GIT_EDITOR`） |
 
 ## 前提条件
 
@@ -122,20 +120,16 @@ $personal-agent 直近7日の個人開発を振り返って
 
 ```
 dotfiles/
-├── stow/                  # GNU Stowパッケージ（15個）
+├── stow/                  # GNU Stowパッケージ（11個）
 │   ├── asdf/
 │   ├── atuin/
 │   ├── bat/
 │   ├── claude/
 │   ├── codex/
-│   ├── cmux/
 │   ├── design/
 │   ├── direnv/
-│   ├── ghostty/
 │   ├── git/
-│   ├── nvim/
 │   ├── ssh/
-│   ├── yazi/
 │   └── zsh/
 ├── orca/automations/      # Orca Automationsの定義（local/は個人用・Git管理外）
 ├── templates/             # ローカル設定テンプレート
@@ -150,34 +144,31 @@ dotfiles/
 graph TB
     subgraph bootstrap["bootstrap.sh（ワンコマンドセットアップ）"]
         B1[Homebrew]
-        B1 --> B2[Brewfile 72パッケージ]
+        B1 --> B2[Brewfile 62パッケージ]
         B2 --> B3[GNU Stow シンボリックリンク]
         B3 --> B4[Oh My Zsh + プラグイン]
         B4 --> B5[macOS設定]
     end
 
-    subgraph stow["stow/ — 14パッケージ"]
+    subgraph stow["stow/ — 11パッケージ"]
         S1[zsh]
         S2[git]
         S3[claude]
         S4[codex]
-        S5[ghostty]
-        S6[cmux]
-        S7[nvim]
-        S8[yazi]
-        S9[bat]
-        S10[atuin]
-        S11[direnv]
-        S12[asdf]
-        S13[ssh]
-        S14[design]
+        S5[bat]
+        S6[atuin]
+        S7[direnv]
+        S8[asdf]
+        S9[ssh]
+        S10[design]
+        S11[agents]
     end
 
     subgraph shell["zshモジュール読み込み順"]
         Z1[".zshrc"] --> Z2["plugins.zsh（OMZ）"]
         Z2 --> Z3["core.zsh（オプション・エイリアス・関数）"]
         Z3 --> Z4["lazy.zsh（遅延初期化）"]
-        Z4 --> Z5["tools.zsh（fzf・zoxide・yazi）"]
+        Z4 --> Z5["tools.zsh（fzf・zoxide）"]
     end
 
     B3 --> stow
@@ -188,15 +179,11 @@ graph TB
 
 | パッケージ | 説明 | 主要ファイル |
 |-----------|------|-------------|
-| **zsh** | シェル設定（モジュール分割・遅延読み込み・67エイリアス・OMZ 6プラグイン） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
+| **zsh** | シェル設定（モジュール分割・遅延読み込み・65エイリアス・OMZ 6プラグイン） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
 | **git** | Git設定（28エイリアス・delta・git-secrets 8パターン） | `.gitconfig`, `.gitignore_global`, `.commit-template.txt`, `.editorconfig` |
 | **claude** | Claude Code（4 hookスクリプト・11コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
 | **codex** | Codex CLI（config・AGENTS・hook・MCP・技術ブログ執筆・レビュー・YouTube運営スキル） | `.codex/config.toml`, `.codex/AGENTS.md`, `.codex/hooks/`, `.agents/skills/{technical-blog-writing,tech-review,article-review,youtube-ops}/` |
 | **design** | OVS図解・チャート・媒体別画像・アプリデザイン・ELI5視覚説明・物語型スライド | `.config/otake/visual-system/`, `.local/bin/ovs`, `.agents/design/`, `.agents/skills/{otake-visual,exam-app-design-system,eli5,create-story-slides,lt-deck}/` |
-| **ghostty** | GPUターミナル（TokyoNight・透過80%・JetBrains Mono） | `.config/ghostty/config` |
-| **cmux** | ワークスペース管理（5プリセット・色分け） | `.config/cmux/cmux.json` |
-| **nvim** | 軽量エディタ（プラグインなし・git commit用） | `.config/nvim/init.lua` |
-| **yazi** | TUIファイラー（Sixelプレビュー・3 Luaプラグイン） | `.config/yazi/yazi.toml` |
 | **bat** | cat代替（シンタックスハイライト・行番号） | `.config/bat/config` |
 | **atuin** | SQLite履歴検索（ファジー・シークレットフィルタ） | `.config/atuin/config.toml` |
 | **direnv** | ディレクトリ別環境変数（.env自動読み込み） | `.config/direnv/direnv.toml` |
@@ -298,8 +285,6 @@ React Native（Expo）の資格試験アプリでは、Codexの
 ## Brewfileの範囲
 
 `Brewfile` は新しいMacを普段使いできる状態に近づけるため、CLIだけでなくGUIアプリも含める。`Core CLI Tools` と `Core GUI Applications` は常用前提、`Optional CLI Tools` と `Optional GUI Applications` は作業内容に応じた追加ツールとして扱う。
-
-BlenderもBrewfileの導入対象に含む。既存のMacでBlenderだけを追加する場合は `brew install --cask blender`、Brewfile全体を反映する場合は `brew bundle --file=Brewfile --no-upgrade` を実行する。共同制作で特定バージョンが必要な場合は、相手の使用バージョンを確認してから導入する。
 
 OpenAI CodexはHomebrewの `cask "codex"` がCLIを提供する。Codex DesktopはHomebrew caskとは別物のため、`bootstrap.sh` が公式DMGをApple Silicon / Intelに応じて導入する。Remote Controlを使う場合は、固定パスのapp-serverを含む公式standalone版も `~/.codex/packages/standalone/` に導入する。
 
@@ -470,11 +455,8 @@ export ASC_P8_PATH="${APP_STORE_CONNECT_API_KEY_KEY_FILEPATH}"
 
 | ツール | 設定ファイル |
 |--------|-------------|
-| Ghostty | `stow/ghostty/.config/ghostty/config` |
 | bat | `stow/bat/.config/bat/config` |
 | fzf | `stow/zsh/.zsh/tools.zsh` |
-| yazi | `stow/yazi/.config/yazi/theme.toml` |
-| Neovim | `stow/nvim/.config/nvim/init.lua` |
 | git-delta | `stow/git/.gitconfig` |
 
 ## カスタマイズ

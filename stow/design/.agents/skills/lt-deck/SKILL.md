@@ -31,6 +31,7 @@ create-story-slides の既定値の順に適用する。自己紹介の要否と
 - 置き場所：slides リポジトリ（既定 `~/01_development/slides/repository`、`SLIDES_REPO` で変更可）の `slides/<年>-<slug>-lt/`。原稿は `deck.md`、付録は `appendix.md`。
 - テーマ：`themes/story-slides.css`（create-story-slides と同じ）。既存のLT（effort・dotfiles・statusline）と見た目をそろえる。
 - 自己紹介：full判定で本人が登壇する場合に限り、非公開のプロフィール `~/.config/dotfiles-local/claude/slides/self-intro.md` の `lt-profile` ブロックを使う。共通スキルの公開範囲を確認し、既存ノートを保持する。新しい台本やつなぎの文は作らない。公開リポジトリ（dotfiles）に個人情報を書かない。
+- 言い回し：非公開の本人の文体スキル `my-voice`（`~/.claude/skills/my-voice/`）があれば、見出し・本文・帯を書く前に読み、本人の言い回しに合わせる。無い環境では読まずに進める。本人が言い方を直したら、`my-voice` の直し履歴に足すかを提案する。
 - イベント：既定は `Kagoshima | Claude Meetup`。主催者に触れる一文はこのイベント向けなので、別のイベントでは差し替える。
 - 日付が未定なら表紙と終幕の `〈YYYY-MM-DD〉` を残す（検査のerrorは意図どおり）。決まったら埋める。
 - push と Slack への共有は、ユーザーの指示があってから行う。

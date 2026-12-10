@@ -455,7 +455,7 @@ add_mcp_server() {
     out="$(claude mcp add "$name" --scope user "$@" 2>&1)" && exit_code=0 || exit_code=$?
     if [ $exit_code -eq 0 ]; then
         echo -e "  ${GREEN}✓${NC} ${name}"
-    elif printf '%s' "$out" | grep -qiE 'already (exists|configured|added)'; then
+    elif grep -qiE 'already (exists|configured|added)' <<< "$out"; then
         echo -e "  ${GREEN}✓${NC} ${name} (既存)"
     else
         echo -e "  ${YELLOW}⚠${NC} ${name}: $(printf '%s' "$out" | head -1)"

@@ -5,7 +5,7 @@
 #
 # 使用例:
 #   if ! _cache_valid "$cache_file"; then
-#     _cache_update "$cache_file" zoxide init zsh
+#     _cache_update "$cache_file" atuin init zsh
 #   fi
 #   source "$cache_file"
 

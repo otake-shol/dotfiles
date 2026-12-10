@@ -166,7 +166,7 @@ graph TB
         Z1[".zshrc"] --> Z2["plugins.zsh（OMZ）"]
         Z2 --> Z3["core.zsh（オプション・エイリアス・関数）"]
         Z3 --> Z4["lazy.zsh（遅延初期化）"]
-        Z4 --> Z5["tools.zsh（fzf・zoxide）"]
+        Z4 --> Z5["tools.zsh（fzf）"]
     end
 
     B3 --> stow
@@ -177,7 +177,7 @@ graph TB
 
 | パッケージ | 説明 | 主要ファイル |
 |-----------|------|-------------|
-| **zsh** | シェル設定（モジュール分割・遅延読み込み・65エイリアス・OMZ 6プラグイン） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
+| **zsh** | シェル設定（モジュール分割・遅延読み込み・5エイリアス・OMZ 6プラグイン） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
 | **git** | Git設定（28エイリアス・delta・git-secrets 8パターン） | `.gitconfig`, `.gitignore_global`, `.commit-template.txt`, `.editorconfig` |
 | **claude** | Claude Code（4 hookスクリプト・11コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
 | **codex** | Codex CLI（config・AGENTS・hook・MCP・技術ブログ執筆・レビュー・YouTube運営スキル） | `.codex/config.toml`, `.codex/AGENTS.md`, `.codex/hooks/`, `.agents/skills/{technical-blog-writing,tech-review,article-review,youtube-ops}/` |
@@ -346,14 +346,13 @@ CIでもスライドの描画テストを実行し、必要なツールの不足
 | Ctrl+R | atuin履歴検索 |
 | Ctrl+Z | fg/bg トグル |
 
+エイリアスは実際に使っているもの（`c`・`cc`・`cx`・`l`・`..`）だけにしている。`ls`・`cat`・`cp`・`mv` などの標準コマンドは上書きしない。Claude Code や Codex が実行するコマンドにもエイリアスが効き、`cp -i` の確認で止まるなどの問題が起きたため（2026-12-10）。
+
 ## Claude Code
 
 ```bash
-c / co / cs / ch       # 起動（デフォルト/Opus/Sonnet/Haiku）
-cdef / cauto / cplan   # 権限モード切替（通常/自動/計画）
-cyolo                  # 権限確認スキップ（要注意）
+c                      # 起動
 cc                     # 最新セッション続行
-cls                    # セッション一覧
 ```
 
 カスタムコマンド: `/verify`, `/commit-push`, `/spec`, `/review`, `/test`, `/worktree`, `/slides`, `/visual`, `/pc-checkup`, `/release-ios`, `/factory`
@@ -377,9 +376,8 @@ codex -p research      # GPT-5.5 / medium（研究系の比較用）
 codex -p spark         # Codex-Spark / low（最小遅延の手動利用）
 codex review           # 非対話コードレビュー
 codex-session-cleanup  # セッションを一覧から複数選択し、確認後に完全削除
-cxcp                   # 変更確認→検証→commit→push をCodexに依頼
-codex-commit-push "feat: ..."  # deterministicなcommit+push
-codex-commit-push "fix: ..." README.md Makefile  # 指定ファイルだけcommit+push
+cx                     # codex の短縮
+~/.codex/bin/commit-push.sh "feat: ..."  # deterministicなcommit+push（指定ファイルだけなら後ろに並べる）
 ~/.codex/hooks/verify.sh .  # 手動検証
 ```
 
@@ -477,7 +475,7 @@ Powerlevel10k の `~/.p10k.zsh` は `p10k configure` で新PCごとに生成す�
 ### コマンドが見つからない
 
 ```bash
-functions claude           # 関数定義を確認
+which -a claude            # どの claude が呼ばれるか確認
 source ~/.zsh/lazy.zsh     # 手動読み込み
 ```
 

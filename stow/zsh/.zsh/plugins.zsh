@@ -4,7 +4,7 @@
 # 起動速度最適化:
 #   - compauditスキップ（ZSH_DISABLE_COMPFIX）
 #   - compinit重複排除（DISABLE_COMPINIT + 手動1回）
-#   - プラグイン最小化（atuin/zoxide/gh等で代替済みは削除）
+#   - プラグイン最小化（atuin/gh等で代替済みは削除）
 
 # 共通ライブラリ読み込み
 [[ -f "${HOME}/.zsh/lib/cache.zsh" ]] && source "${HOME}/.zsh/lib/cache.zsh"
@@ -24,7 +24,7 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # 削除済み:
 #   - history: atuinで代替
 #   - github: gh CLIで代替
-#   - z: zoxideで代替
+#   - z: 使っていないため入れない
 #   - web-search: 使用頻度低
 #   - npm/aws/python/1password: 補完定義が重い
 plugins=(

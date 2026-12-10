@@ -407,13 +407,10 @@ codex() {
 }
 
 # 関数ファイルの読み込み（fzf-functions以外、fzfはlazy.zshで遅延読み込み）
-for func_file in "$ZSH_CONFIG_DIR/functions"/{git,util,claude,codex}-functions.zsh; do
-    [[ -f "$func_file" ]] && source "$func_file"
-done
 
 # エイリアスファイルの読み込み
 for alias_file in "$ZSH_CONFIG_DIR/aliases"/*.zsh; do
     [[ -f "$alias_file" ]] && source "$alias_file"
 done
 
-unset func_file alias_file
+unset alias_file

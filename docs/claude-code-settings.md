@@ -15,7 +15,7 @@ tags: [claude-code, settings]
 |------|---------|------|
 | auto-format.sh | PostToolUse (Edit\|Write) | Prettier/shfmtで自動フォーマット |
 | notify.sh | Notification | macOS通知 |
-| remote-session-check.sh | SessionStart (startup) | claude.ai/code 側に溜まったリモートセッションの検知 |
+| remote-session-check.sh | （フックからは外した。手動で `--status`） | claude.ai/code 側に溜まったリモートセッションの件数の確認。起動のたびに警告が出続けていたため、2026-12-10 に SessionStart から外した |
 | Orca の agent hook | ほぼ全イベント | Orca へのエージェント状態の通知（Orca が自動で書き込む。手で編集しない） |
 | プロンプト型 | PreCompact | コンパクション前に重要情報を要約 |
 

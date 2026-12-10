@@ -136,15 +136,6 @@
     ],
     "SessionStart": [
       {
-        "matcher": "startup",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "~/.claude/hooks/remote-session-check.sh"
-          }
-        ]
-      },
-      {
         "hooks": [
           {
             "type": "command",

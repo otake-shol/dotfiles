@@ -1,4 +1,4 @@
-# tools.zsh - ツール設定（fzf, zoxide）
+# tools.zsh - ツール設定（fzf）
 
 # --- fzf ---
 # TokyoNightテーマ + プレビュー設定
@@ -36,18 +36,6 @@ if [[ -f "${HOMEBREW_PREFIX:-/opt/homebrew}/opt/fzf/shell/key-bindings.zsh" ]]; 
   source "${HOMEBREW_PREFIX:-/opt/homebrew}/opt/fzf/shell/key-bindings.zsh"
 fi
 
-# --- zoxide ---
-# --cmd cd: cdコマンドをzoxideに置き換え（公式推奨オプション）
-# 使い方: cd foo（スマートジャンプ）, cdi foo（fzf選択）, builtin cd（純粋なcd）
-# doctor警告の抑止(_ZO_DOCTOR=0)は .zshenv で行う（スナップショットシェル対応）
-if command -v zoxide &>/dev/null; then
-  _zoxide_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zoxide-init-cd.zsh"
-  if ! _cache_valid "$_zoxide_cache"; then
-    _cache_update "$_zoxide_cache" zoxide init zsh --cmd cd
-  fi
-  source "$_zoxide_cache"
-  unset _zoxide_cache
-fi
 
 
 # --- fastlane ---

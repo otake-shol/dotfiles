@@ -7,7 +7,8 @@
 # 構成:
 #   plugins.zsh - プロンプト・補完・プラグイン（oh-my-zsh は使わない）
 #   core.zsh    - 基本設定・オプション
-#   lazy.zsh    - 遅延読み込み（asdf, atuin）
+#   lazy.zsh    - asdf の JAVA_HOME・atuin の初期化
+#   path.zsh    - asdf の shims を PATH の先頭へ（tools.zsh の最後に読む）
 #   tools.zsh   - ツール設定（fzf）
 #
 # プロファイリング有効化（デバッグ時のみ）
@@ -55,23 +56,6 @@ ZSH_CONFIG_DIR="${HOME}/.zsh"
 # ローカル設定（Git管理外）
 # ========================================
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
-
-# ========================================
-# 起動時自己診断（重要な関数の存在確認）
-# ========================================
-if [[ -n "${DEBUG_ZSH:-}" ]]; then
-  _zsh_startup_check() {
-    local missing=()
-    (( ! $+functions[asdf_lazy_init] )) && missing+=("asdf_lazy_init")
-
-    if (( ${#missing} > 0 )); then
-      echo "⚠️  zsh: 重要な関数が未定義: ${missing[*]}" >&2
-      echo "   → source ~/.zsh/lazy.zsh を確認してください" >&2
-    fi
-  }
-  _zsh_startup_check
-  unset -f _zsh_startup_check
-fi
 
 # プロファイリング結果表示（デバッグ時のみ）
 # zprof

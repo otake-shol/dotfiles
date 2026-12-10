@@ -49,6 +49,15 @@
       "skillFolderHash": "e1257fd2cb4182cf0bebb1847dbc3d3068f30db2",
       "installedAt": "2026-11-08T02:02:28.404Z",
       "updatedAt": "2026-11-08T02:02:28.404Z"
+    },
+    "doc-coauthoring": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "skillPath": "skills/doc-coauthoring/SKILL.md",
+      "skillFolderHash": "d9df960e61fe2bafe9183e37de6f9f6b73b74087",
+      "installedAt": "2026-12-10T04:45:49.000Z",
+      "updatedAt": "2026-12-10T04:45:49.000Z"
     }
   },
   "dismissed": {}

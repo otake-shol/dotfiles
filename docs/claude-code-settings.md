@@ -31,6 +31,7 @@ tags: [claude-code, settings]
 - deny: .env/credentials/SSH鍵の読み取り、.env の編集（`.env.tpl` を含む）、rm -rf、sudo、curl|sh
 - ask: git push --force/-f、git reset --hard/rebase/clean、wget、npm publish（通常の git push は許可）
 - curl は ask から外し、auto mode の判定に任せる（2026-11-14）
+- ファイル操作の allow は `Edit(./**)`・`Write(./**)` だけ。`Read(*)`・`Glob(*)`・`Grep(*)` は既定の動き（作業フォルダ内は確認なし）と同じで、2.1.317 以降は起動時に警告が出るため外した。`Edit(*)`・`Write(*)` も同じ警告が出るため、作業フォルダ内に限る意図をパスで書いた（2026-12-10）
 - 未接続の MCP（github / gws / hourei / tax-law）の allow は `bootstrap.sh` で復元したときのために残している
 
 ## 確かめた挙動

@@ -1,5 +1,9 @@
 # docs の更新履歴
 
+## 2026-12-10
+
+* **Update** claude-code-settings.md にファイル操作の allow を書き換えた理由を追記した。Read(*) などの起動時の警告を消すため。
+
 ## 2026-12-09
 
 * **Update** claude-code-settings.md の Hooks の表から cmux を外した。cmux と Ghostty を使わなくなり、設定とフックを dotfiles から削除したため。

@@ -14,6 +14,9 @@ skip_global_compinit=1            # /etc/zshrc の compinit を無効化（下�
 # --- 補完 ---
 # zsh-completions: 追加の補完定義
 fpath=("${ZSH_PLUGIN_DIR}/zsh-completions/src" $fpath)
+# Homebrew で入れたコマンド（brew・gh・eza・rg など）の補完
+[[ -d "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh/site-functions" ]] \
+  && fpath=("${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh/site-functions" $fpath)
 
 autoload -Uz compinit
 compinit -i -d "${XDG_CACHE_HOME:-$HOME/.cache}/zcompdump-${ZSH_VERSION}"
@@ -21,8 +24,7 @@ compinit -i -d "${XDG_CACHE_HOME:-$HOME/.cache}/zcompdump-${ZSH_VERSION}"
 # ========================================
 # oh-my-zsh から移した設定（lib/ のうち使っていたもの）
 # ========================================
-# EDITOR=vim のため、指定しないと zsh が vi 式のキー操作になる
-bindkey -e
+# キー操作は EDITOR=vim に合わせて vi 式（bindkey -e は本人の判断で入れない、2026-12-10）
 
 # Home・End・Delete・Shift+Tab
 bindkey '^[[H' beginning-of-line

@@ -31,7 +31,8 @@ export FZF_ALT_C_OPTS="--preview 'eza --tree --color=always --level=2 {} | head 
 # fzfキーバインド有効化
 # Ctrl+T: ファイル検索してコマンドラインに挿入
 # Alt+C: ディレクトリ検索してcd
-# 注: Ctrl+Rはatuinが担当
+# 注: Ctrl+Rはatuinが担当（空にすると fzf は Ctrl+R を割り当てない）
+export FZF_CTRL_R_COMMAND=""
 # **<Tab>: fzf で補完（oh-my-zsh の fzf プラグインが読んでいたもの）
 if [[ -f "${HOMEBREW_PREFIX:-/opt/homebrew}/opt/fzf/shell/completion.zsh" ]]; then
   source "${HOMEBREW_PREFIX:-/opt/homebrew}/opt/fzf/shell/completion.zsh"

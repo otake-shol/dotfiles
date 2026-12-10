@@ -70,7 +70,6 @@ cask "cleanshot"                   # スクリーンショット+録画+注釈
 cask "jordanbaird-ice"             # メニューバーアイコン整理
 cask "raycast"                     # Spotlight代替(拡張+スニペット)
 cask "elgato-stream-deck"          # Stream Deck ハードウェア制御アプリ(プロファイルは別管理)
-cask "tailscale-app"               # Orca Mobile・リモート接続用プライベートネットワーク
 
 # Optional GUI Applications
 # ========================================

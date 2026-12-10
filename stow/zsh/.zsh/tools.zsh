@@ -1,4 +1,4 @@
-# tools.zsh - ツール設定（fzf）
+# tools.zsh - ツール設定（fzf・fastlane・PATH）
 
 # --- fzf ---
 # TokyoNightテーマ + プレビュー設定
@@ -68,16 +68,6 @@ if ! _cache_valid "$_fastlane_reminder_cache"; then
   _cache_touch "$_fastlane_reminder_cache"
 fi
 unset _fastlane_reminder_cache
-
-# --- PATH ---
-
-# trash command (safe delete)
-_trash_path="${HOMEBREW_PREFIX:-/usr/local}/opt/trash/bin"
-[[ -d "$_trash_path" ]] && export PATH="$_trash_path:$PATH"
-unset _trash_path
-
-# Local environment (uv installer)
-[[ -f "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
 
 # --- asdf の shims を PATH の先頭へ（ほかの設定が PATH を足したあと、最後に読む） ---
 [[ -f "${HOME}/.zsh/path.zsh" ]] && source "${HOME}/.zsh/path.zsh"

@@ -30,7 +30,6 @@ brew "bat"                         # cat代替: ハイライト+行番号+Git統
 brew "eza"                         # ls代替: アイコン+Git状態+ツリー
 brew "fd"                          # find代替: 高速+.gitignore尊重
 brew "ripgrep"                     # grep代替: 高速+Unicode対応
-brew "trash"                       # rm代替: ゴミ箱へ移動
 brew "curl"                        # macOS標準より新しいバージョン
 brew "jq"                          # JSON処理
 brew "tree"                        # ディレクトリツリー表示
@@ -40,6 +39,7 @@ brew "stow"                        # dotfilesシンボリックリンク管理
 brew "shellcheck"                  # シェルスクリプトlinter(make lint)
 brew "fastlane"                    # iOS/Android リリース自動化(App Store Connect連携)
 brew "mas"                         # Mac App Store CLI(LINE等のApp Store製アプリ導入)
+brew "uv"                          # Python のパッケージ・環境管理(エージェントのスキルが uv pip を使う)
 
 # Optional CLI Tools
 # ========================================

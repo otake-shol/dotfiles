@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+* **Update** claude-code-settings.md のプラグイン・エージェントの節を更新した。Vercel プラグインを無効にし、explore-lite・verify-lite を削除したため（90日の利用が0回）。
+* **Update** software-factory-line.md のゲート実行の担当から verify-lite を外した。
 * **Update** claude-code-settings.md にファイル操作の allow を書き換えた理由を追記した。Read(*) などの起動時の警告を消すため。
 
 ## 2026-12-09

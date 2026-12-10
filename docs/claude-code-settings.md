@@ -58,8 +58,8 @@ tags: [claude-code, settings]
 
 # プラグイン・エージェント
 
-- vercel（claude-plugins-official）: Next.js/Vercel 関連スキル約30個。スキルのメタデータは毎セッション読み込まれるため、従量課金では固定コストの要因になる。不要になったら `/plugin` で無効化を検討する
-- エージェント: ビルトイン（Explore/Plan 等）と `stow/claude/.claude/agents/` のカスタムエージェント（explore-lite / verify-lite / coder-std / verifier）。使い分けは `stow/claude/.claude/CLAUDE.md` の「委譲ルーティング」
+- vercel（claude-plugins-official）: 2026-12-10 に無効化（`enabledPlugins` で false）。90日でスキルの利用が0回で、スキルの一覧が毎セッション読み込まれていたため。Vercel の操作は claude.ai の Vercel コネクタで足りている。必要になったら `/plugin` で有効に戻す
+- エージェント: ビルトイン（Explore/Plan 等）と `stow/claude/.claude/agents/` のカスタムエージェント（coder-std / verifier。explore-lite・verify-lite は90日使われなかったため 2026-12-10 に削除）。使い分けは `stow/claude/.claude/CLAUDE.md` の「委譲ルーティング」
 
 # 関連
 

@@ -18,7 +18,7 @@ tags: [claude-code, operations, quality]
 | 取り込み | メイン | `factory` ラベルの Issue | やること、受け入れ条件 |
 | worktree 作成 | メイン | デフォルトブランチの最新 | `factory/issue-<番号>` ブランチと worktree |
 | 実装 | `coder-std`（仕様確定時）またはメイン（設計判断を含むとき） | Goal / Constraints / Acceptance Criteria | コミット |
-| ゲート実行 | メインまたは `verify-lite` | リポジトリのゲートコマンド | 各ステップの合否 |
+| ゲート実行 | メイン | リポジトリのゲートコマンド | 各ステップの合否 |
 | 独立検証 | `verifier` | 受け入れ条件と差分 | 合格 / 不合格 / 判定不能 |
 | PR 作成 | メイン | 検証済みのブランチ | `Closes #<番号>` を含む PR |
 | マージ | 人 | PR | デフォルトブランチへの反映 |

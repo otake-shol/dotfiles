@@ -321,7 +321,7 @@
     "refreshInterval": 30
   },
   "enabledPlugins": {
-    "vercel@claude-plugins-official": true
+    "vercel@claude-plugins-official": false
   },
   "language": "日本語",
   "alwaysThinkingEnabled": true,

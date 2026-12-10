@@ -177,7 +177,7 @@ graph TB
 
 | パッケージ | 説明 | 主要ファイル |
 |-----------|------|-------------|
-| **zsh** | シェル設定（モジュール分割・遅延読み込み・5エイリアス・OMZ 6プラグイン） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
+| **zsh** | シェル設定（モジュール分割・遅延読み込み・11エイリアス・OMZ 6プラグイン） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
 | **git** | Git設定（28エイリアス・delta・git-secrets 8パターン） | `.gitconfig`, `.gitignore_global`, `.commit-template.txt`, `.editorconfig` |
 | **claude** | Claude Code（4 hookスクリプト・10コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
 | **codex** | Codex CLI（config・AGENTS・hook・MCP・技術ブログ執筆・レビュー・YouTube運営スキル） | `.codex/config.toml`, `.codex/AGENTS.md`, `.codex/hooks/`, `.agents/skills/{technical-blog-writing,tech-review,article-review,youtube-ops}/` |
@@ -346,7 +346,7 @@ CIでもスライドの描画テストを実行し、必要なツールの不足
 | Ctrl+R | atuin履歴検索 |
 | Ctrl+Z | fg/bg トグル |
 
-エイリアスは実際に使っているもの（`c`・`cc`・`cx`・`l`・`..`）だけにしている。`ls`・`cat`・`cp`・`mv` などの標準コマンドは上書きしない。Claude Code や Codex が実行するコマンドにもエイリアスが効き、`cp -i` の確認で止まるなどの問題が起きたため（2026-12-10）。
+エイリアスは Claude Code・Codex の起動（`c`・`cc`・`cx`）、eza の一覧（`ls`・`ll`・`la`・`l`・`lsd`・`lt`・`lta`）、`..` にしている。`cat`・`cp`・`mv`・`grep` などの上書きは外した。Claude Code や Codex が実行するコマンドにもエイリアスが効き、`cp -i` の確認で止まるなどの問題が起きたため（2026-12-10）。
 
 ## Claude Code
 

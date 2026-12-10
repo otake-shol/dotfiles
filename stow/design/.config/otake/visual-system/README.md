@@ -29,7 +29,7 @@ ovs preview design-system-article/dist
 | アイコン | 26種。基本20種 + マイルストーン、成果物、依存関係、スコープ、リソース、課題 |
 | レシピ | 技術解説、比較・選定、データストーリー、振り返り、プロジェクト計画、週次ステータス |
 | 出力先 | blog、Hatena、OGP、X、正方形、縦長、スライド、サムネイル |
-| AI連携 | Claude `/visual`、Codex `$otake-visual` |
+| AI連携 | Claude Code・Codex とも `otake-visual` スキル |
 | スライド | create-story-slidesのStandard CSSを共有するMarpテーマと、描画を実測する検査（`ovs deck`） |
 | ドキュメント | Markdown内のMermaidを共通SVGへ変換し、HTMLとMarpへ出力 |
 

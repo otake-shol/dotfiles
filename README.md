@@ -143,7 +143,7 @@ dotfiles/
 graph TB
     subgraph bootstrap["bootstrap.sh（ワンコマンドセットアップ）"]
         B1[Homebrew]
-        B1 --> B2[Brewfile 61パッケージ]
+        B1 --> B2[Brewfile 55パッケージ]
         B2 --> B3[GNU Stow シンボリックリンク]
         B3 --> B4[Oh My Zsh + プラグイン]
         B4 --> B5[macOS設定]
@@ -179,7 +179,7 @@ graph TB
 |-----------|------|-------------|
 | **zsh** | シェル設定（モジュール分割・遅延読み込み・5エイリアス・OMZ 6プラグイン） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
 | **git** | Git設定（28エイリアス・delta・git-secrets 8パターン） | `.gitconfig`, `.gitignore_global`, `.commit-template.txt`, `.editorconfig` |
-| **claude** | Claude Code（4 hookスクリプト・11コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
+| **claude** | Claude Code（4 hookスクリプト・10コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
 | **codex** | Codex CLI（config・AGENTS・hook・MCP・技術ブログ執筆・レビュー・YouTube運営スキル） | `.codex/config.toml`, `.codex/AGENTS.md`, `.codex/hooks/`, `.agents/skills/{technical-blog-writing,tech-review,article-review,youtube-ops}/` |
 | **design** | OVS図解・チャート・媒体別画像・アプリデザイン・ELI5視覚説明・物語型スライド | `.config/otake/visual-system/`, `.local/bin/ovs`, `.agents/design/`, `.agents/skills/{otake-visual,exam-app-design-system,eli5,create-story-slides,lt-deck}/` |
 | **bat** | cat代替（シンタックスハイライト・行番号） | `.config/bat/config` |
@@ -253,7 +253,7 @@ make design-check
 18図解パーツ、10チャート、26共通アイコン、6記事・PMレシピ、8媒体サイズを提供する。
 図解・HTML用の値は`tokens.json`で管理し、色とフォントは`create-story-slides`のStandard CSSとの一致をテストする。
 MarpテーマはStandard CSSを直接再利用し、OVSの互換クラスを追加して生成する。
-Claudeは`/visual`、Codexは`$otake-visual`から同じJSON briefとCLIを使う。
+Claude Code と Codex はどちらも `otake-visual` スキルから同じJSON briefとCLIを使う（Claude Code の `/visual` コマンドは 2026-12-10 にスキルへ一本化）。
 
 ## Story Slides
 
@@ -355,7 +355,7 @@ c                      # 起動
 cc                     # 最新セッション続行
 ```
 
-カスタムコマンド: `/verify`, `/commit-push`, `/spec`, `/review`, `/test`, `/worktree`, `/slides`, `/visual`, `/pc-checkup`, `/release-ios`, `/factory`
+カスタムコマンド: `/verify`, `/commit-push`, `/spec`, `/review`, `/test`, `/worktree`, `/slides`, `/pc-checkup`, `/release-ios`, `/factory`
 
 `/worktree` の[共通スキル](stow/agents/.agents/skills/source-command-worktree/SKILL.md)には不要候補の読み取り専用診断を含む。`python3 ~/.agents/skills/source-command-worktree/scripts/diagnose.py --parent ~/projects` で親ディレクトリ直下のリポジトリを棚卸しできる。未追跡・ignoredファイルや使用中の兆候は保留し、fetch・削除は行わない。診断テストは `make test-worktree`。
 

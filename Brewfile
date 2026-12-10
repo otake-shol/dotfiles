@@ -24,20 +24,15 @@ brew "node"                        # OVS・Codex MCP等のJavaScript CLI実行�
 # --- シェル・ターミナル ---
 brew "atuin"                       # SQLite履歴+fuzzy検索(Ctrl+R代替)
 brew "fzf"                         # 汎用fuzzy finder
-brew "zoxide"                      # 学習型cd
 
 # --- モダンCLI ---
 brew "bat"                         # cat代替: ハイライト+行番号+Git統合
 brew "eza"                         # ls代替: アイコン+Git状態+ツリー
 brew "fd"                          # find代替: 高速+.gitignore尊重
 brew "ripgrep"                     # grep代替: 高速+Unicode対応
-brew "btop"                        # top代替: GPU監視+マウス操作
-brew "glow"                        # Markdownレンダリング表示
-brew "tlrc"                        # manページ簡易版
 brew "trash"                       # rm代替: ゴミ箱へ移動
 brew "curl"                        # macOS標準より新しいバージョン
 brew "jq"                          # JSON処理
-brew "sd"                          # sed代替: 直感的な構文
 brew "tree"                        # ディレクトリツリー表示
 
 # --- 開発ツール ---
@@ -53,7 +48,6 @@ brew "mas"                         # Mac App Store CLI(LINE等のApp Store製ア
 brew "marp-cli"                    # Markdownスライド生成
 brew "mermaid-cli"                 # Markdown内のMermaidをOVSテーマ付きSVGへ変換
 brew "pandoc"                      # Markdown→PDF/HTML/Word 等の汎用変換
-brew "typst"                       # モダン組版エンジン(日本語PDF生成)
 brew "poppler"                     # PDFユーティリティ(pdfinfo/pdftotext 等)
 brew "librsvg"                     # OVSのSVG→PNG変換(rsvg-convert)
 

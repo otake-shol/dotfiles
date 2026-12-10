@@ -1,5 +1,5 @@
 # lazy.zsh - 遅延読み込み設定
-# asdf, atuin, direnv, fzf関数を遅延読み込みして起動を高速化
+# asdf, atuin, fzf関数を遅延読み込みして起動を高速化
 
 # --- asdf ---
 typeset -g _asdf_loaded=false
@@ -37,9 +37,6 @@ gradle() { asdf_lazy_init; unset -f gradle; command gradle "$@"; }
 gws() { asdf_lazy_init; unset -f gws; command gws "$@"; }
 vercel() { asdf_lazy_init; unset -f vercel; command vercel "$@"; }
 terraform() { asdf_lazy_init; unset -f terraform; command terraform "$@"; }
-
-# --- direnv ---
-# hook登録は tools.zsh のキャッシュ版で一元管理（二重初期化を回避）
 
 # --- atuin ---
 if command -v atuin &>/dev/null; then

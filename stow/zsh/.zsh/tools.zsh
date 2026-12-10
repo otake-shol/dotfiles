@@ -49,16 +49,6 @@ if command -v zoxide &>/dev/null; then
   unset _zoxide_cache
 fi
 
-# --- direnv ---
-# プロジェクトごとの環境変数自動切替
-if command -v direnv &>/dev/null; then
-  _direnv_cache="${XDG_CACHE_HOME:-$HOME/.cache}/direnv-hook.zsh"
-  if ! _cache_valid "$_direnv_cache"; then
-    _cache_update "$_direnv_cache" direnv hook zsh
-  fi
-  source "$_direnv_cache"
-  unset _direnv_cache
-fi
 
 # --- fastlane ---
 # fastlane用の環境変数（App Store Connect API Key等）を

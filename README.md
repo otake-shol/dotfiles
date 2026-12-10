@@ -120,14 +120,13 @@ $personal-agent 直近7日の個人開発を振り返って
 
 ```
 dotfiles/
-├── stow/                  # GNU Stowパッケージ（11個）
+├── stow/                  # GNU Stowパッケージ（10個）
 │   ├── asdf/
 │   ├── atuin/
 │   ├── bat/
 │   ├── claude/
 │   ├── codex/
 │   ├── design/
-│   ├── direnv/
 │   ├── git/
 │   ├── ssh/
 │   └── zsh/
@@ -144,24 +143,23 @@ dotfiles/
 graph TB
     subgraph bootstrap["bootstrap.sh（ワンコマンドセットアップ）"]
         B1[Homebrew]
-        B1 --> B2[Brewfile 62パッケージ]
+        B1 --> B2[Brewfile 61パッケージ]
         B2 --> B3[GNU Stow シンボリックリンク]
         B3 --> B4[Oh My Zsh + プラグイン]
         B4 --> B5[macOS設定]
     end
 
-    subgraph stow["stow/ — 11パッケージ"]
+    subgraph stow["stow/ — 10パッケージ"]
         S1[zsh]
         S2[git]
         S3[claude]
         S4[codex]
         S5[bat]
         S6[atuin]
-        S7[direnv]
-        S8[asdf]
-        S9[ssh]
-        S10[design]
-        S11[agents]
+        S7[asdf]
+        S8[ssh]
+        S9[design]
+        S10[agents]
     end
 
     subgraph shell["zshモジュール読み込み順"]
@@ -186,13 +184,12 @@ graph TB
 | **design** | OVS図解・チャート・媒体別画像・アプリデザイン・ELI5視覚説明・物語型スライド | `.config/otake/visual-system/`, `.local/bin/ovs`, `.agents/design/`, `.agents/skills/{otake-visual,exam-app-design-system,eli5,create-story-slides,lt-deck}/` |
 | **bat** | cat代替（シンタックスハイライト・行番号） | `.config/bat/config` |
 | **atuin** | SQLite履歴検索（ファジー・シークレットフィルタ） | `.config/atuin/config.toml` |
-| **direnv** | ディレクトリ別環境変数（.env自動読み込み） | `.config/direnv/direnv.toml` |
 | **asdf** | バージョン管理（Java/Node/Python/Terraform固定） | `.tool-versions` |
 | **ssh** | SSHのStow除外境界（秘密鍵は管理対象外） | `.stow-local-ignore` |
 
 ## シェル起動パフォーマンス
 
-Powerlevel10kの**Instant Prompt**により、体感起動は瞬時。重いツール（asdf/atuin/direnv）は遅延読み込みで初回呼び出しまでコスト0。
+Powerlevel10kの**Instant Prompt**により、体感起動は瞬時。重いツール（asdf/atuin）は遅延読み込みで初回呼び出しまでコスト0。
 
 計測: `zprof` で確認可能（`.zshrc` 先頭の `zmodload zsh/zprof` を有効化）。
 

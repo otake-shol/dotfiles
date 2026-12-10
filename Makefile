@@ -11,7 +11,7 @@ STOW_COMMON_FLAGS := -v --target=$(HOME) --dir=$(STOW_DIR) $(STOW_IGNORE_FLAGS)
 STOW_INSTALL_FLAGS := $(STOW_COMMON_FLAGS) --restow
 STOW_DELETE_FLAGS := $(STOW_COMMON_FLAGS)
 STOW_SIMULATE_FLAGS := --target=$(HOME) --dir=$(STOW_DIR) $(STOW_IGNORE_FLAGS)
-PACKAGES := zsh git bat atuin claude codex direnv asdf ssh design agents
+PACKAGES := zsh git bat atuin claude codex asdf ssh design agents
 TOOL_VERSIONS := stow/asdf/.tool-versions
 VISUAL_SYSTEM_DIR := stow/design/.config/otake/visual-system
 DESIGN_TESTS ?= $(VISUAL_SYSTEM_DIR)/test/*.test.mjs

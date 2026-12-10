@@ -25,7 +25,6 @@ brew "node"                        # OVS・Codex MCP等のJavaScript CLI実行�
 brew "atuin"                       # SQLite履歴+fuzzy検索(Ctrl+R代替)
 brew "fzf"                         # 汎用fuzzy finder
 brew "zoxide"                      # 学習型cd
-brew "direnv"                      # ディレクトリ別.envrc自動読み込み
 
 # --- モダンCLI ---
 brew "bat"                         # cat代替: ハイライト+行番号+Git統合

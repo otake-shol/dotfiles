@@ -7,7 +7,7 @@
 # 構成:
 #   plugins.zsh - Oh My Zsh プラグイン
 #   core.zsh    - 基本設定・オプション
-#   lazy.zsh    - 遅延読み込み（asdf, atuin, direnv）
+#   lazy.zsh    - 遅延読み込み（asdf, atuin）
 #   tools.zsh   - ツール設定（fzf, zoxide）
 #
 # プロファイリング有効化（デバッグ時のみ）

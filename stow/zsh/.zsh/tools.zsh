@@ -79,34 +79,5 @@ unset _trash_path
 # Local environment (uv installer)
 [[ -f "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
 
-# --- dotfiles更新リマインダー（macOS専用） ---
-_dotfiles_update_reminder() {
-  local dotfiles_dir="$HOME/dotfiles"
-  local git_head="$dotfiles_dir/.git/refs/heads/master"
-  # masterがなければmainを試す
-  [[ -f "$git_head" ]] || git_head="$dotfiles_dir/.git/refs/heads/main"
-
-  if [[ -f "$git_head" ]]; then
-    # ファイルのmtimeを取得（git logより高速）
-    local last_update
-    last_update=$(stat -f %m "$git_head" 2>/dev/null)
-
-    if [[ -n "$last_update" ]]; then
-      local days_since=$(( ($(date +%s) - last_update) / 86400 ))
-      if [[ $days_since -gt 30 ]]; then
-        echo "dotfilesが${days_since}日間更新されていません。'cd ~/dotfiles && git pull'で更新してください。"
-      fi
-    fi
-  fi
-}
-
-# 起動時にチェック（キャッシュTTL期間ごと）
-_dotfiles_reminder_cache="$HOME/.cache/dotfiles-reminder"
-if ! _cache_valid "$_dotfiles_reminder_cache"; then
-  _dotfiles_update_reminder
-  _cache_touch "$_dotfiles_reminder_cache"
-fi
-unset _dotfiles_reminder_cache
-
 # --- asdf の shims を PATH の先頭へ（ほかの設定が PATH を足したあと、最後に読む） ---
 [[ -f "${HOME}/.zsh/path.zsh" ]] && source "${HOME}/.zsh/path.zsh"

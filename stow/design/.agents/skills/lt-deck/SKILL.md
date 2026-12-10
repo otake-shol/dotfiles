@@ -99,9 +99,10 @@ L13（同じ位置で段を進める型）では、画像も `.detail` の中に
 cd ~/01_development/slides/repository
 ovs deck check slides/<name>/deck.md --theme themes/story-slides.css --shots <scratchpadのフォルダ>
 ovs deck lint slides/<name>/deck.md
+npm run lint:text -- slides/<name>/deck.md   # 見える文字を textlint（日本語の表記）で検査
 ```
 
-- check の error・warn は0にする。lint の warn は直すか、理由を README の「検証」に書く（例：L13の3連続は型の意図どおり、英語の原文を見せる表の本文量）。
+- check の error・warn は0にする。lint:text の指摘は直すか、本人のプロフィールの表記のように直さない理由を README の「検証」に書く。lint の warn は直すか、理由を README の「検証」に書く（例：L13の3連続は型の意図どおり、英語の原文を見せる表の本文量）。
 - 1枚目から順に通し読みする。聞き手がそのページで初めて見る語・コマンド・ファイル名に一言の説明があるか、章が変わるページの見出しが前の章とつながるかを確かめる。「入口」「効きどころ」「育つ」のような決まり文句や「AではなくB」の対比は、具体的な動作や物の名前に言い換える。帯や注記に、後のページで初めて説明するものを先に出さない。
 - 縮小一覧（contact-sheet.png）で全体を見て、画像・図・グラフのページは原寸で見る。機械の検査は画像の重なりや読めない小ささを見逃す。
 

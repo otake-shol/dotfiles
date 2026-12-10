@@ -1,10 +1,10 @@
 #!/bin/bash
-# Commit and push helper used by Codex and shell aliases.
+# Commit and push helper used by Codex.
 
 set -euo pipefail
 
 usage() {
-    echo "Usage: codex-commit-push <commit message> [file ...]" >&2
+    echo "Usage: ~/.codex/bin/commit-push.sh <commit message> [file ...]" >&2
 }
 
 if [ "$#" -eq 0 ]; then

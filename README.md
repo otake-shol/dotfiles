@@ -39,7 +39,7 @@ bash bootstrap.sh -y --with-codex-desktop  # -y でも Codex Desktop を明示�
 bash bootstrap.sh --adopt-conflicts  # Stow競合ファイルの取り込みを明示許可
 ```
 
-`bootstrap.sh` は Homebrew と Oh My Zsh の公式インストーラだけを明示例外として直接実行する。任意の remote script はパイプ実行しない。
+`bootstrap.sh` は Homebrew の公式インストーラだけを明示例外として直接実行する。任意の remote script はパイプ実行しない。
 Stow競合はデフォルトで失敗終了する。既存ファイルをリポジトリへ取り込む必要がある場合だけ、内容を確認して `--adopt-conflicts` を指定する。
 
 ### 新PC移行チェックリスト
@@ -145,7 +145,7 @@ graph TB
         B1[Homebrew]
         B1 --> B2[Brewfile 55パッケージ]
         B2 --> B3[GNU Stow シンボリックリンク]
-        B3 --> B4[Oh My Zsh + プラグイン]
+        B3 --> B4[zshプラグイン（タグ固定）]
         B4 --> B5[macOS設定]
     end
 
@@ -163,7 +163,7 @@ graph TB
     end
 
     subgraph shell["zshモジュール読み込み順"]
-        Z1[".zshrc"] --> Z2["plugins.zsh（OMZ）"]
+        Z1[".zshrc"] --> Z2["plugins.zsh（p10k・補完・プラグイン）"]
         Z2 --> Z3["core.zsh（オプション・エイリアス・関数）"]
         Z3 --> Z4["lazy.zsh（遅延初期化）"]
         Z4 --> Z5["tools.zsh（fzf）"]
@@ -177,7 +177,7 @@ graph TB
 
 | パッケージ | 説明 | 主要ファイル |
 |-----------|------|-------------|
-| **zsh** | シェル設定（モジュール分割・遅延読み込み・11エイリアス・OMZ 6プラグイン） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
+| **zsh** | シェル設定（モジュール分割・遅延読み込み・11エイリアス・p10k＋3プラグイン（oh-my-zsh なし）） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
 | **git** | Git設定（delta・git-secrets 8パターン） | `.gitconfig`, `.gitignore_global`, `.commit-template.txt`, `.editorconfig` |
 | **claude** | Claude Code（4 hookスクリプト・10コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
 | **codex** | Codex CLI（config・AGENTS・hook・MCP・技術ブログ執筆・レビュー・YouTube運営スキル） | `.codex/config.toml`, `.codex/AGENTS.md`, `.codex/hooks/`, `.agents/skills/{technical-blog-writing,tech-review,article-review,youtube-ops}/` |
@@ -442,7 +442,7 @@ export ASC_P8_PATH="${APP_STORE_CONNECT_API_KEY_KEY_FILEPATH}"
 - **git-secrets**: AWS/Slack/GitHub/OpenAI/Anthropic等 8パターン検出（`.gitconfig`で定義、Stow管理）
 - **Claude Code権限**: 自動実行寄りの許可 + deny（.env/SSH鍵/rm -rf/sudo/再帰的chmod・chown）、ask（force push/curl/brew uninstall/stow -D 等）でゲート
 - **Codex権限**: workspace-write + on-request。`.env`/credentials/SSH鍵/破壊的操作は `AGENTS.md` で明示的に禁止・確認。
-- **Remote script**: Homebrew と Oh My Zsh の公式インストーラだけを bootstrap の明示例外にする。それ以外の導入は手順確認後に実行する。
+- **Remote script**: Homebrew の公式インストーラだけを bootstrap の明示例外にする（oh-my-zsh は 2026-12-10 にやめた）。それ以外の導入は手順確認後に実行する。
 
 ## テーマ
 

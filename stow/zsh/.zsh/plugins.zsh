@@ -1,55 +1,65 @@
 # ========================================
-# plugins.zsh - Oh My Zsh プラグイン設定
+# plugins.zsh - プロンプト・補完・プラグイン
 # ========================================
-# 起動速度最適化:
-#   - compauditスキップ（ZSH_DISABLE_COMPFIX）
-#   - compinit重複排除（DISABLE_COMPINIT + 手動1回）
-#   - プラグイン最小化（atuin/gh等で代替済みは削除）
+# 2026-12-10 に oh-my-zsh をやめ、使っているものだけを直接読み込む形にした。
+# oh-my-zsh の lib/ から移した設定は、このファイルの「oh-my-zsh から移した設定」にまとめている。
+# プラグインは bootstrap.sh がタグを固定して $ZSH_PLUGIN_DIR に clone する。
 
 # 共通ライブラリ読み込み
 [[ -f "${HOME}/.zsh/lib/cache.zsh" ]] && source "${HOME}/.zsh/lib/cache.zsh"
 
-# Path to your oh-my-zsh installation.
-export ZSH="$HOME/.oh-my-zsh"
+ZSH_PLUGIN_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
+skip_global_compinit=1            # /etc/zshrc の compinit を無効化（下で1回だけ呼ぶ）
 
-# 起動速度最適化
-ZSH_DISABLE_COMPFIX=true          # compauditスキップ（-200ms）
-DISABLE_AUTO_UPDATE=true          # 自動更新無効（手動で omz update）
-skip_global_compinit=1            # /etc/zshrcのcompinit無効化
+# --- 補完 ---
+# zsh-completions: 追加の補完定義
+fpath=("${ZSH_PLUGIN_DIR}/zsh-completions/src" $fpath)
 
-# Set theme
-ZSH_THEME="powerlevel10k/powerlevel10k"
+autoload -Uz compinit
+compinit -i -d "${XDG_CACHE_HOME:-$HOME/.cache}/zcompdump-${ZSH_VERSION}"
 
-# Plugins - 最小構成（代替ツールがあるものは削除）
-# 削除済み:
-#   - history: atuinで代替
-#   - github: gh CLIで代替
-#   - z: 使っていないため入れない
-#   - web-search: 使用頻度低
-#   - npm/aws/python/1password: 補完定義が重い
-plugins=(
-  # 補完・ハイライト（必須）
-  zsh-autosuggestions
-  zsh-syntax-highlighting
-  zsh-completions
+# ========================================
+# oh-my-zsh から移した設定（lib/ のうち使っていたもの）
+# ========================================
+# EDITOR=vim のため、指定しないと zsh が vi 式のキー操作になる
+bindkey -e
 
-  # Git（必須）
-  git
+# Home・End・Delete・Shift+Tab
+bindkey '^[[H' beginning-of-line
+bindkey '^[OH' beginning-of-line
+bindkey '^[[F' end-of-line
+bindkey '^[OF' end-of-line
+bindkey '^[[3~' delete-char
+bindkey '^?' backward-delete-char
+bindkey '^[[Z' reverse-menu-complete
 
-  # ユーティリティ
-  extract                           # 圧縮ファイル自動判定展開
-  fzf                               # fzf キーバインド
-)
+setopt interactivecomments        # 打ったコマンドの # 以降をコメントとして扱う
+setopt always_to_end              # 補完のあとカーソルを語末へ
+unsetopt flowcontrol              # Ctrl+S で端末が止まらないようにする
 
-# zsh-completions: 追加の補完定義を読み込み
-fpath+=${ZSH_CUSTOM:-${ZSH:-~/.oh-my-zsh}/custom}/plugins/zsh-completions/src
+# ls と補完候補の色（core.zsh の補完の色も LS_COLORS を使う）
+export LSCOLORS="Gxfxcxdxbxegedabagacad"
+export LS_COLORS="di=1;36:ln=35:so=32:pi=33:ex=31:bd=34;46:cd=34;43:su=30;41:sg=30;46:tw=30;42:ow=30;43"
 
-# 補完キャッシュの設定
-export ZSH_COMPDUMP="${XDG_CACHE_HOME:-$HOME/.cache}/zcompdump-${ZSH_VERSION}"
+# ターミナルのタブ名とウィンドウ名（待機中は場所、実行中はコマンド）
+if [[ "$TERM" == (xterm*|screen*|tmux*) ]]; then
+  autoload -Uz add-zsh-hook
+  _term_title_precmd() { print -Pn '\e]1;%15<..<%~%<<\a\e]2;%n@%m:%~\a' }
+  _term_title_preexec() { printf '\e]1;%s\a\e]2;%s\a' "${1[(w)1]}" "${1[1,100]}" }
+  add-zsh-hook precmd _term_title_precmd
+  add-zsh-hook preexec _term_title_preexec
+fi
 
-# Oh My Zsh読み込み（内部でcompinitは呼ばれるがDISABLE_COMPFIXで高速化）
-if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
-  source "$ZSH/oh-my-zsh.sh"
-else
-  echo "Oh My Zsh が見つかりません。bootstrap.sh で導入するか、手動で ~/.oh-my-zsh を配置してください。" >&2
+# ========================================
+# プロンプトとプラグイン
+# ========================================
+[[ -f "${ZSH_PLUGIN_DIR}/powerlevel10k/powerlevel10k.zsh-theme" ]] \
+  && source "${ZSH_PLUGIN_DIR}/powerlevel10k/powerlevel10k.zsh-theme"
+[[ -f "${ZSH_PLUGIN_DIR}/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] \
+  && source "${ZSH_PLUGIN_DIR}/zsh-autosuggestions/zsh-autosuggestions.zsh"
+[[ -f "${ZSH_PLUGIN_DIR}/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] \
+  && source "${ZSH_PLUGIN_DIR}/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+
+if [[ ! -d "${ZSH_PLUGIN_DIR}/powerlevel10k" ]]; then
+  echo "zsh のプラグインが見つかりません: ${ZSH_PLUGIN_DIR}（bootstrap.sh で導入）" >&2
 fi

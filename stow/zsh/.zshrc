@@ -5,7 +5,7 @@
 # 各モジュールは ~/.zsh/ に配置
 #
 # 構成:
-#   plugins.zsh - Oh My Zsh プラグイン
+#   plugins.zsh - プロンプト・補完・プラグイン（oh-my-zsh は使わない）
 #   core.zsh    - 基本設定・オプション
 #   lazy.zsh    - 遅延読み込み（asdf, atuin）
 #   tools.zsh   - ツール設定（fzf）
@@ -34,7 +34,7 @@ ulimit -n 65536
 # ========================================
 ZSH_CONFIG_DIR="${HOME}/.zsh"
 
-# Oh My Zsh プラグイン（最初に読み込む）
+# プロンプト・補完・プラグイン（最初に読み込む）
 [[ -f "${ZSH_CONFIG_DIR}/plugins.zsh" ]] && source "${ZSH_CONFIG_DIR}/plugins.zsh"
 
 # 基本設定・オプション

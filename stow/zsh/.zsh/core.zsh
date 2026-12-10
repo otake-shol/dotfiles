@@ -192,9 +192,6 @@ zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'
 # cdで親ディレクトリも補完候補に
 zstyle ':completion:*' special-dirs true
 
-# OMZ gitプラグインのalias解除（関数定義と競合するため、先に実行）
-unalias gpr gbr 2>/dev/null
-
 # --- ターミナル起動中はディスプレイスリープ（画面OFF）を抑止（電池連動）---
 # 条件: 実端末(tty)が開いている & (AC接続 or バッテリー残量 >= CAFFEINATE_MIN_BATT%)
 # 60秒ごとに再判定して caffeinate を自動 ON/OFF。端末を閉じると監視ごと終了し即解除。
@@ -405,8 +402,6 @@ codex() {
         _codex_run "$@"
     fi
 }
-
-# 関数ファイルの読み込み（fzf-functions以外、fzfはlazy.zshで遅延読み込み）
 
 # エイリアスファイルの読み込み
 for alias_file in "$ZSH_CONFIG_DIR/aliases"/*.zsh; do

@@ -366,27 +366,18 @@ if [ "$DRY_RUN" != true ]; then
 fi
 
 # ========================================
-# 4. Oh My Zsh + プラグイン
+# 4. zsh プラグイン（oh-my-zsh は使わない。タグを固定して clone）
 # ========================================
-show_step 4 6 "Oh My Zshのセットアップ"
-if [ ! -d "$HOME/.oh-my-zsh" ]; then
-    if [ "$DRY_RUN" = true ] || [ "${CI:-}" = "true" ]; then
-        echo -e "${CYAN}[DRY RUN/CI] スキップ${NC}"
-    elif ask "Oh My Zshをインストールしますか?"; then
-        # 公式インストーラのみ例外的に直接実行する。安全方針はREADMEの「セキュリティ」を参照。
-        sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
-        echo -e "${GREEN}✓ Oh My Zsh${NC}"
-    fi
+show_step 4 6 "zshプラグインのセットアップ"
+if [ "$DRY_RUN" = true ] || [ "${CI:-}" = "true" ]; then
+    echo -e "${CYAN}[DRY RUN/CI] スキップ${NC}"
 else
-    echo -e "${GREEN}✓ Oh My Zshはインストール済み${NC}"
-fi
-
-if [ -d "$HOME/.oh-my-zsh" ] && [ "$DRY_RUN" != true ] && [ "${CI:-}" != "true" ]; then
-    ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
-    ensure_zsh_plugin "powerlevel10k" "https://github.com/romkatv/powerlevel10k.git" "$ZSH_CUSTOM/themes/powerlevel10k" "$POWERLEVEL10K_TAG"
-    ensure_zsh_plugin "zsh-autosuggestions" "https://github.com/zsh-users/zsh-autosuggestions" "$ZSH_CUSTOM/plugins/zsh-autosuggestions" "$ZSH_AUTOSUGGESTIONS_TAG"
-    ensure_zsh_plugin "zsh-syntax-highlighting" "https://github.com/zsh-users/zsh-syntax-highlighting" "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" "$ZSH_SYNTAX_HIGHLIGHTING_TAG"
-    ensure_zsh_plugin "zsh-completions" "https://github.com/zsh-users/zsh-completions" "$ZSH_CUSTOM/plugins/zsh-completions" "$ZSH_COMPLETIONS_TAG"
+    ZSH_PLUGIN_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
+    mkdir -p "$ZSH_PLUGIN_DIR"
+    ensure_zsh_plugin "powerlevel10k" "https://github.com/romkatv/powerlevel10k.git" "$ZSH_PLUGIN_DIR/powerlevel10k" "$POWERLEVEL10K_TAG"
+    ensure_zsh_plugin "zsh-autosuggestions" "https://github.com/zsh-users/zsh-autosuggestions" "$ZSH_PLUGIN_DIR/zsh-autosuggestions" "$ZSH_AUTOSUGGESTIONS_TAG"
+    ensure_zsh_plugin "zsh-syntax-highlighting" "https://github.com/zsh-users/zsh-syntax-highlighting" "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting" "$ZSH_SYNTAX_HIGHLIGHTING_TAG"
+    ensure_zsh_plugin "zsh-completions" "https://github.com/zsh-users/zsh-completions" "$ZSH_PLUGIN_DIR/zsh-completions" "$ZSH_COMPLETIONS_TAG"
     echo -e "${GREEN}✓ プラグイン完了${NC}"
 fi
 

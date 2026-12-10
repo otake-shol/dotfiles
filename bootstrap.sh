@@ -379,6 +379,13 @@ else
     ensure_zsh_plugin "zsh-syntax-highlighting" "https://github.com/zsh-users/zsh-syntax-highlighting" "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting" "$ZSH_SYNTAX_HIGHLIGHTING_TAG"
     ensure_zsh_plugin "zsh-completions" "https://github.com/zsh-users/zsh-completions" "$ZSH_PLUGIN_DIR/zsh-completions" "$ZSH_COMPLETIONS_TAG"
     echo -e "${GREEN}✓ プラグイン完了${NC}"
+
+    # ログインシェル（Codex の zsh -lc など）でも asdf の shims を先頭にする。
+    # ~/.zprofile はインストーラが書き足すファイルなので dotfiles で管理せず、1行だけ足す。
+    if ! grep -qF '.zsh/path.zsh' "$HOME/.zprofile" 2>/dev/null; then
+        printf '\n# dotfiles: asdf の shims を PATH の先頭へ（.tool-versions を効かせる）\n[[ -f ~/.zsh/path.zsh ]] && source ~/.zsh/path.zsh\n' >> "$HOME/.zprofile"
+        echo -e "${GREEN}✓ ~/.zprofile に path.zsh の読み込みを追加${NC}"
+    fi
 fi
 
 # ========================================

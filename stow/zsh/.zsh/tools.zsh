@@ -107,3 +107,6 @@ if ! _cache_valid "$_dotfiles_reminder_cache"; then
   _cache_touch "$_dotfiles_reminder_cache"
 fi
 unset _dotfiles_reminder_cache
+
+# --- asdf の shims を PATH の先頭へ（ほかの設定が PATH を足したあと、最後に読む） ---
+[[ -f "${HOME}/.zsh/path.zsh" ]] && source "${HOME}/.zsh/path.zsh"

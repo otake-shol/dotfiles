@@ -165,7 +165,7 @@ graph TB
     subgraph shell["zshモジュール読み込み順"]
         Z1[".zshrc"] --> Z2["plugins.zsh（p10k・補完・プラグイン）"]
         Z2 --> Z3["core.zsh（オプション・エイリアス・関数）"]
-        Z3 --> Z4["lazy.zsh（遅延初期化）"]
+        Z3 --> Z4["lazy.zsh（JAVA_HOME・atuin）"]
         Z4 --> Z5["tools.zsh（fzf）"]
     end
 
@@ -184,12 +184,12 @@ graph TB
 | **design** | OVS図解・チャート・媒体別画像・アプリデザイン・ELI5視覚説明・物語型スライド | `.config/otake/visual-system/`, `.local/bin/ovs`, `.agents/design/`, `.agents/skills/{otake-visual,exam-app-design-system,eli5,create-story-slides,lt-deck}/` |
 | **bat** | cat代替（シンタックスハイライト・行番号） | `.config/bat/config` |
 | **atuin** | SQLite履歴検索（ファジー・シークレットフィルタ） | `.config/atuin/config.toml` |
-| **asdf** | バージョン管理（Java/Node/Python/Terraform固定） | `.tool-versions` |
+| **asdf** | バージョン管理（プロジェクトの `.tool-versions` を優先。全体の Node・Python は `system`＝Homebrew・OS の版） | `.tool-versions` |
 | **ssh** | SSHのStow除外境界（秘密鍵は管理対象外） | `.stow-local-ignore` |
 
 ## シェル起動パフォーマンス
 
-Powerlevel10kの**Instant Prompt**により、体感起動は瞬時。重いツール（asdf/atuin）は遅延読み込みで初回呼び出しまでコスト0。
+Powerlevel10kの**Instant Prompt**により、体感起動は瞬時。atuin の初期化はキャッシュする。asdf は shims を PATH の先頭に置くだけ（`.zsh/path.zsh`）。
 
 計測: `zprof` で確認可能（`.zshrc` 先頭の `zmodload zsh/zprof` を有効化）。
 
@@ -228,7 +228,7 @@ macOS defaults は `bootstrap.sh` の初回実行時に `~/.dotfiles-macos-defau
 OVSの例は [検証手順](stow/design/.config/otake/visual-system/README.md#検証)を参照。
 成功後に変更や未解決の懸念がなければ同じ検証を繰り返さず、結果とスキップの有無を報告する。
 
-`make runtimes-install` は `stow/asdf/.tool-versions` を読み、未追加の asdf plugin を追加してから固定版を導入する。OVS等の基盤用NodeはBrewfileから自動導入し、プロジェクト用のJava/Node/Python/Terraform固定版は時間とネットワーク依存が大きいため、必要な時だけ`make runtimes-install`で追加する。
+`make runtimes-install` は `stow/asdf/.tool-versions` を読み、未追加の asdf plugin を追加してから固定版を導入する。OVS等の基盤用NodeはBrewfileから自動導入し、プロジェクト用のJava/Node/Python/Terraform固定版は時間とネットワーク依存が大きいため、必要な時だけ`make runtimes-install`で追加する。各プロジェクトで固定した版は、そのフォルダで `asdf install` を実行して入れる（未導入の版は shims がエラーを出す）。
 
 ## Otake Visual System
 

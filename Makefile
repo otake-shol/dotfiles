@@ -544,6 +544,7 @@ runtimes-install:
 			printf "plugin add %s\n" "$$tool"; \
 			asdf plugin add "$$tool"; \
 		fi; \
+		if [ "$$version" = system ]; then printf "skip %s system（Homebrew・OS の版を使う）\n" "$$tool"; continue; fi; \
 		printf "install %s %s\n" "$$tool" "$$version"; \
 		asdf install "$$tool" "$$version"; \
 	done < "$(TOOL_VERSIONS)"
@@ -555,6 +556,7 @@ versions-audit:
 	while read -r tool version _; do \
 		[ -z "$$tool" ] && continue; \
 		case "$$tool" in \#*) continue ;; esac; \
+		[ "$$version" = system ] && continue; \
 		latest=$$(asdf latest "$$tool" 2>/dev/null || true); \
 		case "$$latest" in "No compatible versions available"*|"No versions available"*) latest="" ;; esac; \
 		if [ -n "$$latest" ] && [ "$$latest" != "$$version" ]; then \

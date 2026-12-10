@@ -184,7 +184,7 @@ graph TB
 | **design** | OVS図解・チャート・媒体別画像・アプリデザイン・ELI5視覚説明・物語型スライド | `.config/otake/visual-system/`, `.local/bin/ovs`, `.agents/design/`, `.agents/skills/{otake-visual,exam-app-design-system,eli5,create-story-slides,lt-deck}/` |
 | **bat** | cat代替（シンタックスハイライト・行番号） | `.config/bat/config` |
 | **atuin** | SQLite履歴検索（ファジー・シークレットフィルタ） | `.config/atuin/config.toml` |
-| **asdf** | バージョン管理（プロジェクトの `.tool-versions` を優先。全体の Node・Python は `system`＝Homebrew・OS の版） | `.tool-versions` |
+| **asdf** | バージョン管理（プロジェクトの `.tool-versions`・`.nvmrc` を優先。全体の Node・Python は `system`＝Homebrew・OS の版） | `.tool-versions`, `.asdfrc` |
 | **ssh** | SSHのStow除外境界（秘密鍵は管理対象外） | `.stow-local-ignore` |
 
 ## シェル起動パフォーマンス
@@ -228,7 +228,7 @@ macOS defaults は `bootstrap.sh` の初回実行時に `~/.dotfiles-macos-defau
 OVSの例は [検証手順](stow/design/.config/otake/visual-system/README.md#検証)を参照。
 成功後に変更や未解決の懸念がなければ同じ検証を繰り返さず、結果とスキップの有無を報告する。
 
-`make runtimes-install` は `stow/asdf/.tool-versions` を読み、未追加の asdf plugin を追加してから固定版を導入する。OVS等の基盤用NodeはBrewfileから自動導入し、プロジェクト用のJava/Node/Python/Terraform固定版は時間とネットワーク依存が大きいため、必要な時だけ`make runtimes-install`で追加する。各プロジェクトで固定した版は、そのフォルダで `asdf install` を実行して入れる（未導入の版は shims がエラーを出す）。
+`make runtimes-install` は `stow/asdf/.tool-versions` を読み、未追加の asdf plugin を追加してから固定版を導入する。OVS等の基盤用NodeはBrewfileから自動導入し、プロジェクト用のJava/Node/Python/Terraform固定版は時間とネットワーク依存が大きいため、必要な時だけ`make runtimes-install`で追加する。各プロジェクトで固定した版は、そのフォルダで `asdf install` を実行して入れる（未導入の版は shims がエラーを出す）。`.nvmrc` の「22」のような大まかな指定は、入れてある版のうち最新で解決する（`.zshenv` の `ASDF_NODEJS_LEGACY_FILE_DYNAMIC_STRATEGY=latest_installed`）。その系列が1つも入っていなければ `asdf install nodejs latest:22` のように入れる。
 
 ## Otake Visual System
 

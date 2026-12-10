@@ -1,0 +1,4 @@
+# asdf の設定
+# .nvmrc・.node-version も読む（プロジェクトの多くが .nvmrc で Node を固定しているため）。
+# 「22」のような大まかな指定は .zshenv の ASDF_NODEJS_LEGACY_FILE_DYNAMIC_STRATEGY で解決する。
+legacy_version_file = yes

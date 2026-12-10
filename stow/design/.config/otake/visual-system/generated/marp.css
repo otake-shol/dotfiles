@@ -1190,22 +1190,6 @@ section.l03[data-marpit-pagination]::after {
   display: none;
 }
 
-/* 毎回同じ位置の幾何学モチーフ（二重の輪）。文字には重ねない */
-section.l03::before {
-  content: "";
-  position: absolute;
-  top: 150px;
-  right: -230px;
-  width: 520px;
-  height: 520px;
-  box-sizing: border-box;
-  border: 2px solid var(--primary-blue);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 46px var(--deep-navy),
-    0 0 0 48px var(--primary-blue);
-}
-
 section.l03 .number {
   position: absolute;
   top: 168px;

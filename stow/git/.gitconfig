@@ -41,48 +41,6 @@
 	allowed = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
 	allowed = ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 	allowed = sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-[alias]
-	# ログ表示
-	lg = log --oneline --graph --decorate --all
-	ll = log --graph --pretty=format:'%C(yellow)%h%C(reset) %C(blue)%ad%C(reset) %C(green)%an%C(reset) %s%C(red)%d%C(reset)' --date=short
-	last = log -1 --stat
-	today = log --since=midnight --oneline
-	week = log --since='1 week ago' --oneline
-	l10 = log --oneline -10
-
-	# ブランチ操作
-	sw = switch
-	swc = switch -c
-	recent = branch --sort=-committerdate --format='%(committerdate:relative)%09%(refname:short)'
-	cleanup = "!git branch --merged | grep -v '\\*\\|main\\|master\\|develop' | xargs -r git branch -d"
-	prune-local = "!git fetch --prune && git branch -vv | grep ': gone]' | awk '{print $1}' | xargs -r git branch -d"
-
-	# コミット操作
-	undo = reset HEAD~1 --mixed
-	amend = commit --amend --no-edit
-	wip = "!git add -A && git commit -m 'WIP'"
-	unwip = reset HEAD~1 --mixed
-	fixup = commit --fixup
-
-	# ステージング
-	unstage = restore --staged
-	discard = restore
-
-	# 差分
-	df = diff
-	dfs = diff --staged
-	dft = difftool
-	changed = diff --name-only HEAD
-
-	# ステータス
-	st = status -sb
-
-	# その他の便利エイリアス
-	aliases = config --get-regexp alias
-	contributors = shortlog --summary --numbered
-	branches = branch -a --sort=-committerdate
-	tags = tag -l --sort=-version:refname
-	stashes = stash list
 [log]
 	date = short
 	abbrevCommit = true

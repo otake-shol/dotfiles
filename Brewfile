@@ -67,7 +67,7 @@ cask "orca"                        # メインIDE(worktree・AIエージェン�
 cask "1password"                   # パスワードマネージャー(SSH鍵管理統合)
 cask "1password-cli"               # 1Passwordシークレット取得
 cask "cleanshot"                   # スクリーンショット+録画+注釈
-cask "jordanbaird-ice"             # メニューバーアイコン整理
+cask "thaw"                        # メニューバーアイコン整理(Iceのフォーク・macOS 26対応)
 cask "raycast"                     # Spotlight代替(拡張+スニペット)
 cask "elgato-stream-deck"          # Stream Deck ハードウェア制御アプリ(プロファイルは別管理)
 

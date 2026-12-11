@@ -121,6 +121,7 @@ $personal-agent 直近7日の個人開発を振り返って
 ```
 dotfiles/
 ├── stow/                  # GNU Stowパッケージ（10個）
+│   ├── agents/
 │   ├── asdf/
 │   ├── atuin/
 │   ├── bat/
@@ -186,6 +187,7 @@ graph TB
 | **atuin** | SQLite履歴検索（ファジー・シークレットフィルタ） | `.config/atuin/config.toml` |
 | **asdf** | バージョン管理（プロジェクトの `.tool-versions`・`.nvmrc` を優先。全体の Node・Python は `system`＝Homebrew・OS の版） | `.tool-versions`, `.asdfrc` |
 | **ssh** | SSHのStow除外境界（秘密鍵は管理対象外） | `.stow-local-ignore` |
+| **agents** | Claude Code・Codex 共通のスキル（`~/.agents/skills` に配置） | `.agents/skills/` |
 
 ## シェル起動パフォーマンス
 

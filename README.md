@@ -179,7 +179,7 @@ graph TB
 |-----------|------|-------------|
 | **zsh** | シェル設定（モジュール分割・遅延読み込み・11エイリアス・p10k＋3プラグイン（oh-my-zsh なし）） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
 | **git** | Git設定（delta・git-secrets 8パターン） | `.gitconfig`, `.gitignore_global`, `.commit-template.txt`, `.editorconfig` |
-| **claude** | Claude Code（4 hookスクリプト・10コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
+| **claude** | Claude Code（4 hookスクリプト・8コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
 | **codex** | Codex CLI（config・AGENTS・hook・MCP・技術ブログ執筆・レビュー・YouTube運営スキル） | `.codex/config.toml`, `.codex/AGENTS.md`, `.codex/hooks/`, `.agents/skills/{technical-blog-writing,tech-review,article-review,youtube-ops}/` |
 | **design** | OVS図解・チャート・媒体別画像・アプリデザイン・ELI5視覚説明・物語型スライド | `.config/otake/visual-system/`, `.local/bin/ovs`, `.agents/design/`, `.agents/skills/{otake-visual,exam-app-design-system,eli5,create-story-slides,lt-deck}/` |
 | **bat** | cat代替（シンタックスハイライト・行番号） | `.config/bat/config` |
@@ -355,7 +355,7 @@ c                      # 起動
 cc                     # 最新セッション続行
 ```
 
-カスタムコマンド: `/verify`, `/commit-push`, `/spec`, `/review`, `/test`, `/worktree`, `/slides`, `/pc-checkup`, `/release-ios`, `/factory`
+カスタムコマンド: `/verify`, `/commit-push`, `/review`, `/worktree`, `/slides`, `/pc-checkup`, `/release-ios`, `/factory`
 
 `/worktree` の[共通スキル](stow/agents/.agents/skills/source-command-worktree/SKILL.md)には不要候補の読み取り専用診断を含む。`python3 ~/.agents/skills/source-command-worktree/scripts/diagnose.py --parent ~/projects` で親ディレクトリ直下のリポジトリを棚卸しできる。未追跡・ignoredファイルや使用中の兆候は保留し、fetch・削除は行わない。診断テストは `make test-worktree`。
 

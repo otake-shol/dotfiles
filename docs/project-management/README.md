@@ -80,7 +80,6 @@ PlanbaseのJSONをSheets用に変換する経路は両リポジトリのREADME�
 | --- | --- | --- | --- |
 | 着任・情報源の整理 | product-onboarding | 役割、接続先、人・仕様・実装・課題の関係表 | [キャッチアップキット](../../templates/product-onboarding/README.md) |
 | プロジェクト計画 | project-planning | 目的、完了条件、範囲、担当、依存関係、リスク、次の確認点 | [計画スキル](../../stow/agents/.agents/skills/project-planning/SKILL.md) |
-| 機能仕様 | source-command-spec | ユーザーストーリー、受け入れ基準、入出力、エラー | [仕様スキル](../../stow/agents/.agents/skills/source-command-spec/SKILL.md) |
 | 計画の説明・合意形成 | create-story-slides | 計画・提案・振り返りの構成、Marp、PDF。目的に合うモードを選択 | [物語型スライド](../../stow/design/.agents/skills/create-story-slides/SKILL.md) |
 | OVSテーマの資料制作 | source-command-slides | 共通OVSのMarkdown・Marp資料、描画検証 | [スライドスキル](../../stow/agents/.agents/skills/source-command-slides/SKILL.md) |
 | 日程・ロードマップ・状況の可視化 | otake-visual / ovs | timeline、gantt、roadmap、status-board。図の元データも保持 | [OVSスキル](../../stow/design/.agents/skills/otake-visual/SKILL.md) |

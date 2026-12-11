@@ -1,5 +1,9 @@
 # docs の更新履歴
 
+## 2026-12-11
+
+* **Update** project-management/README.md の表から機能仕様（source-command-spec）の行を外した。/spec と /test のコマンドと Codex 版のスキルを削除したため（90日の利用が0回）。
+
 ## 2026-12-10
 
 * **Update** claude-code-settings.md のプラグイン・エージェントの節を更新した。Vercel プラグインを無効にし、explore-lite・verify-lite を削除したため（90日の利用が0回）。

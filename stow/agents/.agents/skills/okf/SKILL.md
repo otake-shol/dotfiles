@@ -1,6 +1,6 @@
 ---
 name: okf
-description: 知識ドキュメントを OKF（Open Knowledge Format：1概念1ファイルの Markdown＋YAML frontmatter、type 必須）で書く・直す・検査する。「OKFで書いて」「OKF形式にして」「ドキュメントをAIエージェントが読める形に整理して」「docs/ にナレッジを追加して」「OKFに準拠しているか検査して」などで使う。dotfiles の docs/ と、OKF を採用したリポジトリが対象。Obsidian Vault のノート作成は Vault のスキーマとテンプレートを優先し、OKF との対応だけをここで確認する。スライドは create-story-slides、技術ブログは technical-blog-writing を使う。
+description: 知識ドキュメントを OKF（Open Knowledge Format：1概念1ファイルの Markdown＋YAML frontmatter、type 必須）で書く・直す・検査する。「OKFで書いて」「OKF形式にして」「ドキュメントをAIエージェントが読める形に整理して」「docs/ にナレッジを追加して」「OKFに準拠しているか検査して」などで使う。dotfiles の docs/ と、OKF を採用したリポジトリが対象。Obsidian Vault のノート作成は Vault のスキーマとテンプレートを優先し、OKF との対応だけをここで確認する。スライドは create-story-slides を使う。
 ---
 
 # OKF で知識ドキュメントを書く

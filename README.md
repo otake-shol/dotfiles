@@ -180,8 +180,8 @@ graph TB
 | **zsh** | シェル設定（モジュール分割・遅延読み込み・11エイリアス・p10k＋3プラグイン（oh-my-zsh なし）） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
 | **git** | Git設定（delta・git-secrets 8パターン） | `.gitconfig`, `.gitignore_global`, `.commit-template.txt`, `.editorconfig` |
 | **claude** | Claude Code（4 hookスクリプト・8コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
-| **codex** | Codex CLI（config・AGENTS・hook・MCP・技術ブログ執筆・レビュー・YouTube運営スキル） | `.codex/config.toml`, `.codex/AGENTS.md`, `.codex/hooks/`, `.agents/skills/{technical-blog-writing,tech-review,article-review,youtube-ops}/` |
-| **design** | OVS図解・チャート・媒体別画像・アプリデザイン・ELI5視覚説明・物語型スライド | `.config/otake/visual-system/`, `.local/bin/ovs`, `.agents/design/`, `.agents/skills/{otake-visual,exam-app-design-system,eli5,create-story-slides,lt-deck}/` |
+| **codex** | Codex CLI（config・AGENTS・hook・MCP） | `.codex/config.toml`, `.codex/AGENTS.md`, `.codex/hooks/` |
+| **design** | OVS図解・チャート・媒体別画像・アプリデザイン・物語型スライド | `.config/otake/visual-system/`, `.local/bin/ovs`, `.agents/design/`, `.agents/skills/{otake-visual,exam-app-design-system,create-story-slides,lt-deck}/` |
 | **bat** | cat代替（シンタックスハイライト・行番号） | `.config/bat/config` |
 | **atuin** | SQLite履歴検索（ファジー・シークレットフィルタ） | `.config/atuin/config.toml` |
 | **asdf** | バージョン管理（プロジェクトの `.tool-versions`・`.nvmrc` を優先。全体の Node・Python は `system`＝Homebrew・OS の版） | `.tool-versions`, `.asdfrc` |
@@ -384,9 +384,6 @@ cx                     # codex の短縮
 通常セッションは Terra を使い、必要な場合だけ custom agent へ委譲する。
 対話セッションと `resume` / `fork` / `archive` / `delete` / `unarchive` は、standalone版があれば `$HOME` から `codex remote-control start` を実行して `unix://` のapp-serverへ接続する。各スレッドの作業ディレクトリは `-C` で明示する。`exec` / `review` などRemote非対応のサブコマンドは従来どおりローカル実行する。
 
-プロンプトで`$eli5 なぜ空は青いの`と指定すると、大きな図と少ない言葉による初心者向けの視覚説明を生成する。
-技術記事の構成、執筆、推敲、公開前の自己確認には`$technical-blog-writing`を指定する。読者の課題、一次情報、動作確認、制約を軸に日本語記事を組み立てる。
-技術的正確性の確認には`$tech-review`、構成・文法・表記の確認には`$article-review`を指定する。どちらも既定では原稿を変更せず、修正依頼がある場合だけ編集する。
 投稿、引用、統計、画像・動画、AI回答の真偽や出所の確認には[`$fact-check`](stow/agents/.agents/skills/fact-check/SKILL.md)を指定する。主張ごとに原典、測定条件、反証、未確認点を整理し、文脈不足と誤りを区別する。`make install-agents`で配置する。
 AI と一緒に進める大きめの変更で、要件・設計を先に詰め、変更の理解を残すには`$understanding-first-development`を指定する（Claude Code からも `/understanding-first-development` で使える）。`make install-agents`で配置する。
 YouTubeの企画、調査、構造化台本、ビジュアル、Shorts、公開後改善の一貫運用には`$youtube-ops`を指定する。ジャンルを問わず人間の承認点を残しながら、反復作業と品質検査を仕組み化する。コアQ連携のMVPはGit管理外の`~/.agents/youtube/coreq/`で管理し、教材ID、図解ID、Deep Linkを`shindanshi-app`の正本と照合する。

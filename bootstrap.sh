@@ -468,13 +468,6 @@ if command -v claude &>/dev/null; then
     elif ask "Claude Code MCPサーバーを設定しますか?"; then
         add_mcp_server context7    -- npx -y @upstash/context7-mcp@latest
         add_mcp_server playwright  -- npx -y @playwright/mcp@latest
-        add_mcp_server github      --transport http https://api.githubcopilot.com/mcp/
-        add_mcp_server hourei      -- npx -y hourei-mcp-server
-        add_mcp_server tax-law     -- npx -y tax-law-mcp
-        add_mcp_server mf-ca       --transport http https://beta.mcp.developers.biz.moneyforward.com/mcp/ca/v3
-        if command -v gws &>/dev/null; then
-            add_mcp_server gws     -- gws mcp -s all
-        fi
     fi
 else
     echo -e "${CYAN}スキップ（Claude Code未インストール）${NC}"

@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+* **Update** claude-code-settings.md を更新した。bootstrap の MCP 登録を context7・playwright だけにし、使っていない MCP の allow を外した。Vercel プラグインをアンインストールし、remote-session-check.sh を削除した（いずれも90日の利用が0回）。
 * **Update** project-management/README.md の表から機能仕様（source-command-spec）の行を外した。/spec と /test のコマンドと Codex 版のスキルを削除したため（90日の利用が0回）。
 
 ## 2026-12-10

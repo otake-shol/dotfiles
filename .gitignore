@@ -52,6 +52,7 @@ stow/claude/.claude/plugins/known_marketplaces.json
 stow/claude/.claude/plugins/marketplaces/
 stow/claude/.claude/plugins/cache/
 stow/claude/.claude/plugins/data/
+stow/claude/.claude/plugins/up-to-date-pins.json
 stow/claude/.claude/plugins/.last_inuse_sweep
 stow/claude/.claude/paste-cache/
 stow/claude/.claude/plans/

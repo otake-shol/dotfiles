@@ -15,7 +15,6 @@ tags: [claude-code, settings]
 |------|---------|------|
 | auto-format.sh | PostToolUse (Edit\|Write) | Prettier/shfmtで自動フォーマット |
 | notify.sh | Notification | macOS通知 |
-| remote-session-check.sh | （フックからは外した。手動で `--status`） | claude.ai/code 側に溜まったリモートセッションの件数の確認。起動のたびに警告が出続けていたため、2026-12-10 に SessionStart から外した |
 | Orca の agent hook | ほぼ全イベント | Orca へのエージェント状態の通知（Orca が自動で書き込む。手で編集しない） |
 | プロンプト型 | PreCompact | コンパクション前に重要情報を要約 |
 
@@ -32,7 +31,6 @@ tags: [claude-code, settings]
 - ask: git push --force/-f、git reset --hard/rebase/clean、wget、npm publish（通常の git push は許可）
 - curl は ask から外し、auto mode の判定に任せる（2026-11-14）
 - ファイル操作の allow は `Edit(./**)`・`Write(./**)` だけ。`Read(*)`・`Glob(*)`・`Grep(*)` は既定の動き（作業フォルダ内は確認なし）と同じで、2.1.317 以降は起動時に警告が出るため外した。`Edit(*)`・`Write(*)` も同じ警告が出るため、作業フォルダ内に限る意図をパスで書いた（2026-12-10）
-- 未接続の MCP（github / gws / hourei / tax-law）の allow は `bootstrap.sh` で復元したときのために残している
 
 ## 確かめた挙動
 
@@ -51,14 +49,14 @@ tags: [claude-code, settings]
 
 # MCPサーバー
 
-- 定義は `~/.claude.json`（dotfiles 管理外）。復元手順の正は `bootstrap.sh` のセクション6（context7 / playwright / github / hourei / tax-law / mf-ca / gws を `claude mcp add --scope user` で一括登録）
+- 定義は `~/.claude.json`（dotfiles 管理外）。復元手順の正は `bootstrap.sh` のセクション6（context7 / playwright を `claude mcp add --scope user` で登録）。github / hourei / tax-law / mf-ca / gws は90日の利用が0回のため、2026-12-11 に登録と allow から外した
 - 現在このマシンで有効なのは context7（ドキュメント参照）と playwright（ブラウザ自動化・E2Eテスト）のみ
 - Gmail / Google Calendar / Google Drive は claude.ai 側コネクタで接続済み（旧 gws MCP の代替）
 - GitHub 操作は `gh` CLI を使う
 
 # プラグイン・エージェント
 
-- vercel（claude-plugins-official）: 2026-12-10 に無効化（`enabledPlugins` で false）。90日でスキルの利用が0回で、スキルの一覧が毎セッション読み込まれていたため。Vercel の操作は claude.ai の Vercel コネクタで足りている。必要になったら `/plugin` で有効に戻す
+- vercel（claude-plugins-official）: 2026-12-10 に無効化し、2026-12-11 にアンインストールした。90日でスキルの利用が0回で、スキルの一覧が毎セッション読み込まれていたため。Vercel の操作は claude.ai の Vercel コネクタで足りている。必要になったら `/plugin` で入れ直す
 - エージェント: ビルトイン（Explore/Plan 等）と `stow/claude/.claude/agents/` のカスタムエージェント（coder-std / verifier。explore-lite・verify-lite は90日使われなかったため 2026-12-10 に削除）。使い分けは `stow/claude/.claude/CLAUDE.md` の「委譲ルーティング」
 
 # 関連

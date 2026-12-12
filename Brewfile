@@ -51,6 +51,8 @@ brew "cocoapods"                   # iOS の依存管理(Expo・React Native の
 brew "watchman"                    # ファイル監視(Expo・React Native の Metro)
 brew "xcodesorg/made/xcodes"       # Xcode のバージョン管理
 brew "yarn"                        # yarn を使うモバイルプロジェクト用
+brew "pnpm"                        # pnpm を使うプロジェクト用(npm グローバルから移行)
+brew "eas-cli"                     # Expo のビルド・提出(eas build / eas submit)
 
 # Optional CLI Tools
 # ========================================

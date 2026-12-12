@@ -1,5 +1,10 @@
 # docs の更新履歴
 
+## 2026-12-12
+
+* **Update** claude-code-settings.md に auto モードの環境記述・キーバインド・自動フォーマットの変更と理由を足した。
+* **Update** project-management/README.md の表から archify の行を外した。スキル本体を削除し、スライドが使うロゴ一覧だけを create-story-slides へ移したため。
+
 ## 2026-12-11
 
 * **Update** claude-code-settings.md を更新した。bootstrap の MCP 登録を context7・playwright だけにし、使っていない MCP の allow を外した。Vercel プラグインをアンインストールし、remote-session-check.sh を削除した（いずれも90日の利用が0回）。

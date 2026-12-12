@@ -83,7 +83,6 @@ PlanbaseのJSONをSheets用に変換する経路は両リポジトリのREADME�
 | 計画の説明・合意形成 | create-story-slides | 計画・提案・振り返りの構成、Marp、PDF。目的に合うモードを選択 | [物語型スライド](../../stow/design/.agents/skills/create-story-slides/SKILL.md) |
 | OVSテーマの資料制作 | source-command-slides | 共通OVSのMarkdown・Marp資料、描画検証 | [スライドスキル](../../stow/agents/.agents/skills/source-command-slides/SKILL.md) |
 | 日程・ロードマップ・状況の可視化 | otake-visual / ovs | timeline、gantt、roadmap、status-board。図の元データも保持 | [OVSスキル](../../stow/design/.agents/skills/otake-visual/SKILL.md) |
-| 技術構成・処理の可視化 | archify | アーキテクチャ、ワークフロー、シーケンス等のHTML図解 | [図解スキル](../../stow/agents/.agents/skills/archify/SKILL.md) |
 | 開発作業の実行 | Orca | リポジトリ、worktree、エージェント、ターミナルの作業環境 | [dotfilesの導入手順](../../README.md#orcaの導入確認) |
 | 開発状況の定期確認 | dev-triage | PR、CI失敗、次の一手の読み取り専用整理 | [Automation定義](../../orca/automations/dev-triage.md) |
 | 案件の進捗確認・日報の自動化（参考） | AI-PMO の事例 | 日報、進捗確認、延期判断、議事録反映の型。未導入 | [事例の要約](ai-pmo-claude-projects.md) |

@@ -7,3 +7,6 @@
 # .nvmrc の「22」のような大まかな指定を、入れてある版のうち最新で解決する（~/.asdfrc の legacy_version_file と組で使う）。
 # 入っていない系列は asdf install nodejs <版> で入れる。
 export ASDF_NODEJS_LEGACY_FILE_DYNAMIC_STRATEGY=latest_installed
+
+# zoxide doctor 警告を抑止。init はキャッシュ経由（tools.zsh）かつ .zshrc 末尾でないため誤検知する。
+export _ZO_DOCTOR=0

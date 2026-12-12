@@ -41,6 +41,19 @@ if [[ -f "${HOMEBREW_PREFIX:-/opt/homebrew}/opt/fzf/shell/key-bindings.zsh" ]]; 
   source "${HOMEBREW_PREFIX:-/opt/homebrew}/opt/fzf/shell/key-bindings.zsh"
 fi
 
+# --- zoxide ---
+# --cmd cd: cd を zoxide に置き換え（cd foo でスマートジャンプ、cdi foo で fzf 選択、builtin cd で純粋な cd）
+# 人が打つ端末だけで有効にする。Claude Code（CLAUDECODE）や Codex（CODEX_*）のシェルでは
+# 標準の cd のままにして、AI が実行する cd が履歴ジャンプしないようにする。
+if command -v zoxide &>/dev/null && [[ -z "${CLAUDECODE:-}" && -z "${CODEX_SANDBOX:-}${CODEX_MANAGED_BY_NPM:-}" ]]; then
+  _zoxide_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zoxide-init-cd.zsh"
+  if ! _cache_valid "$_zoxide_cache"; then
+    _cache_update "$_zoxide_cache" zoxide init zsh --cmd cd
+  fi
+  source "$_zoxide_cache"
+  unset _zoxide_cache
+fi
+
 
 
 # --- fastlane ---

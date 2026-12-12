@@ -9,7 +9,7 @@
 #   core.zsh    - 基本設定・オプション
 #   lazy.zsh    - asdf の JAVA_HOME・atuin の初期化
 #   path.zsh    - asdf の shims を PATH の先頭へ（tools.zsh の最後に読む）
-#   tools.zsh   - ツール設定（fzf）
+#   tools.zsh   - ツール設定（fzf, zoxide）
 #
 # プロファイリング有効化（デバッグ時のみ）
 # zmodload zsh/zprof

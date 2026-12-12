@@ -167,7 +167,7 @@ graph TB
         Z1[".zshrc"] --> Z2["plugins.zsh（p10k・補完・プラグイン）"]
         Z2 --> Z3["core.zsh（オプション・エイリアス・関数）"]
         Z3 --> Z4["lazy.zsh（JAVA_HOME・atuin）"]
-        Z4 --> Z5["tools.zsh（fzf）"]
+        Z4 --> Z5["tools.zsh（fzf・zoxide）"]
     end
 
     B3 --> stow

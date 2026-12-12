@@ -6,6 +6,7 @@
 # ========================================
 
 tap "stablyai/orca"               # Orca公式Homebrew tap
+tap "xcodesorg/made"              # xcodes(Xcodeのバージョン管理CLI)
 
 # ========================================
 # Core CLI Tools
@@ -16,6 +17,7 @@ brew "git"                         # Homebrew版で最新機能
 brew "gh"                          # GitHub公式CLI
 brew "git-secrets"                 # APIキー誤コミット防止(グローバルhook)
 brew "git-delta"                   # diff表示: side-by-side+シンタックスハイライト
+brew "git-lfs"                     # 大きなファイルの管理(.gitconfig の filter.lfs が参照)
 
 # --- ランタイム ---
 brew "asdf"                        # Node/Python/Terraform統一管理(.tool-versions)
@@ -24,6 +26,7 @@ brew "node"                        # OVS・Codex MCP等のJavaScript CLI実行�
 # --- シェル・ターミナル ---
 brew "atuin"                       # SQLite履歴+fuzzy検索(Ctrl+R代替)
 brew "fzf"                         # 汎用fuzzy finder
+brew "zoxide"                      # cd の履歴ジャンプ(tools.zsh が人の端末だけで有効化)
 
 # --- モダンCLI ---
 brew "bat"                         # cat代替: ハイライト+行番号+Git統合
@@ -40,6 +43,14 @@ brew "shellcheck"                  # シェルスクリプトlinter(make lint)
 brew "fastlane"                    # iOS/Android リリース自動化(App Store Connect連携)
 brew "mas"                         # Mac App Store CLI(LINE等のApp Store製アプリ導入)
 brew "uv"                          # Python のパッケージ・環境管理(エージェントのスキルが uv pip を使う)
+brew "cliclick"                    # マウス・キーボード操作のCLI(エージェントのGUI操作)
+
+# --- iOS・モバイル開発 ---
+brew "xcodegen"                    # project.yml から Xcode プロジェクトを生成
+brew "cocoapods"                   # iOS の依存管理(Expo・React Native の pod install)
+brew "watchman"                    # ファイル監視(Expo・React Native の Metro)
+brew "xcodesorg/made/xcodes"       # Xcode のバージョン管理
+brew "yarn"                        # yarn を使うモバイルプロジェクト用
 
 # Optional CLI Tools
 # ========================================
@@ -50,6 +61,7 @@ brew "mermaid-cli"                 # Markdown内のMermaidをOVSテーマ付きS
 brew "pandoc"                      # Markdown→PDF/HTML/Word 等の汎用変換
 brew "poppler"                     # PDFユーティリティ(pdfinfo/pdftotext 等)
 brew "librsvg"                     # OVSのSVG→PNG変換(rsvg-convert)
+brew "imagemagick"                 # 画像の変換・合成(magick。アイコン改修やスライド素材)
 
 # --- メディア・文字起こし ---
 brew "ffmpeg"                      # 音声/動画変換(yt-dlpの依存)

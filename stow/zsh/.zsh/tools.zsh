@@ -69,5 +69,53 @@ if ! _cache_valid "$_fastlane_reminder_cache"; then
 fi
 unset _fastlane_reminder_cache
 
+# --- Homebrew の自動更新 ---
+# Homebrew で入れたものは brew upgrade を打たないと新しくならないため、
+# シェル起動時にバックグラウンドで更新する。間隔は2段に分ける。
+#   - 12時間ごと: 更新が速い CLI の cask（BREW_AUTOUPGRADE_FAST_CASKS）
+#   - 7日ごと: brew upgrade 全体（--greedy なし。自己更新するアプリは対象外）
+# 全体を毎日にしないのは、formula の更新で依存ツールが壊れたときに原因を追いやすくするため。
+# 固定したい formula は brew pin <name> で外す。結果は ~/.cache/brew-autoupgrade.log に残す。
+# 止めるときは ~/.zshrc.local などで BREW_AUTOUPGRADE=0 を設定する。
+_brew_stamp_due() {
+  local stamp="$1"
+  local ttl_sec="$2"
+  local mtime
+
+  [[ -f "$stamp" ]] || return 0
+  mtime=$(stat -f %m "$stamp" 2>/dev/null)
+  [[ -z "$mtime" || $(( $(date +%s) - mtime )) -ge $ttl_sec ]]
+}
+
+_brew_autoupgrade() {
+  local fast_stamp="$HOME/.cache/brew-autoupgrade-fast.stamp"
+  local full_stamp="$HOME/.cache/brew-autoupgrade-full.stamp"
+  local log="$HOME/.cache/brew-autoupgrade.log"
+  local -a fast_casks=(${=BREW_AUTOUPGRADE_FAST_CASKS:-claude-code@latest codex})
+  local -a cmd
+
+  [[ "${BREW_AUTOUPGRADE:-1}" == "0" ]] && return 0
+  (( $+commands[brew] )) || return 0
+
+  # 両方の期限が来ているときは全体の更新だけを走らせる（fast の対象も含まれる）
+  if _brew_stamp_due "$full_stamp" $(( 7 * 86400 )); then
+    cmd=(brew upgrade)
+    _cache_touch "$full_stamp"
+  elif _brew_stamp_due "$fast_stamp" $(( 12 * 3600 )); then
+    cmd=(brew upgrade --cask "${fast_casks[@]}")
+  else
+    return 0
+  fi
+
+  # 複数のシェルを同時に開いたときに二重に走らないよう、実行前に印を付ける
+  _cache_touch "$fast_stamp"
+  (
+    print "=== $(date '+%Y-%m-%d %H:%M:%S') ${cmd[*]} ==="
+    "${cmd[@]}"
+    print "=== exit $? ==="
+  ) >>"$log" 2>&1 </dev/null &!
+}
+_brew_autoupgrade
+
 # --- asdf の shims を PATH の先頭へ（ほかの設定が PATH を足したあと、最後に読む） ---
 [[ -f "${HOME}/.zsh/path.zsh" ]] && source "${HOME}/.zsh/path.zsh"

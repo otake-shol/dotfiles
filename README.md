@@ -144,7 +144,7 @@ dotfiles/
 graph TB
     subgraph bootstrap["bootstrap.sh（ワンコマンドセットアップ）"]
         B1[Homebrew]
-        B1 --> B2[Brewfile 66パッケージ]
+        B1 --> B2[Brewfile 75パッケージ]
         B2 --> B3[GNU Stow シンボリックリンク]
         B3 --> B4[zshプラグイン（タグ固定）]
         B4 --> B5[macOS設定]

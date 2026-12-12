@@ -13,7 +13,7 @@ tags: [claude-code, settings]
 
 | Hook | イベント | 用途 |
 |------|---------|------|
-| auto-format.sh | PostToolUse (Edit\|Write) | Prettier/shfmtで自動フォーマット |
+| auto-format.sh | PostToolUse (Edit\|Write) | プロジェクトの Prettier・ESLint で自動フォーマット（シェルは対象外） |
 | notify.sh | Notification | macOS通知 |
 | Orca の agent hook | ほぼ全イベント | Orca へのエージェント状態の通知（Orca が自動で書き込む。手で編集しない） |
 | プロンプト型 | PreCompact | コンパクション前に重要情報を要約 |
@@ -46,6 +46,12 @@ tags: [claude-code, settings]
 
 - Read の deny と Edit の deny はどちらも単独で Write を止める。`.env` 系には両方を入れている。片方を緩めても書き込みは止まる
 - `**/.env.*` のように先頭に `/` や `~` の無いパターンは作業ディレクトリ配下にだけ効く。別の場所の `.env` を守るには `~/` か `//` で始まるパターンが要る
+
+## auto モードの環境記述とキーバインド
+
+- `autoMode.environment` は分類器がユーザーレベルの設定からだけ読み、全プロジェクトに効く。dotfiles 専用の記述だったため、github.com/otake-shol 配下の自分のリポジトリ全体を信頼先とし、公開の dotfiles・talks への push だけを公開扱いにした。既定の項目を失わないよう先頭に `"$defaults"` を入れた（2026-12-12）
+- `keybindings.json` のアクション名は `名前空間:動作` か `command:<名前>`。`clear`・`retry` など一覧に無い名前は読み飛ばされていたため外し、`ctrl+shift+c` を `command:copy` にした（2026-12-12）
+- auto-format.sh の shfmt は未導入で動いていなかった。導入すると既存スクリプトが一斉に整形されるため、分岐を外した（2026-12-12）
 
 # MCPサーバー
 

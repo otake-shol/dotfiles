@@ -32,7 +32,7 @@ make validate    # lint＋README整合＋構文＋絶対パス/local-state混入
 - **シェルスクリプト**: `#!/bin/bash` + `set -euo pipefail`、`local` 宣言、ShellCheck 準拠
 - **コミット**: Conventional Commits（`feat`, `fix`, `docs`, `refactor`, `chore` 等）。日本語本文OK
 - **ブランチ**: `master` 直接コミット可（個人リポジトリ）
-- **フォーマッタ**: shfmt（シェル）、Prettier（JSON/MD）
+- **フォーマッタ**: Prettier（JSON/MD。プロジェクトに入っている場合）。シェルは ShellCheck で検査し、自動整形はしない
 - **スキル**: 新規作成・手順や判断基準の改修の前に [docs/skill-design.md](docs/skill-design.md) を読む
 - **docs/**: OKF バンドル。新しい文書は1概念1ファイルで frontmatter に `type` を書き、`docs/index.md` と `docs/log.md` も更新する（手順は `okf` スキル、検査は `make docs-check`）
 

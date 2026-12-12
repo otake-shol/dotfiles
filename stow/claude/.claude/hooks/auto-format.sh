@@ -57,12 +57,6 @@ case "$ext" in
                 ;;
         esac
         ;;
-    sh|bash)
-        # シェルスクリプトはshfmtでフォーマット（あれば）
-        if command -v shfmt &>/dev/null; then
-            shfmt -w "$file_path" 2>/dev/null || true
-        fi
-        ;;
 esac
 
 exit 0

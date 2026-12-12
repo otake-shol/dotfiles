@@ -316,6 +316,16 @@
     "padding": 0,
     "refreshInterval": 30
   },
+  "enabledPlugins": {
+    "sales@synced": false,
+    "legal@synced": false,
+    "finance@synced": false,
+    "design@synced": false,
+    "engineering@synced": false,
+    "productivity@synced": false,
+    "product-management@synced": false,
+    "cowork-plugin-management@synced": false
+  },
   "language": "日本語",
   "alwaysThinkingEnabled": true,
   "effortLevel": "xhigh",

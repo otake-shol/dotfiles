@@ -94,7 +94,7 @@
     "defaultMode": "auto",
     "disableBypassPermissionsMode": "disable"
   },
-  "model": "opus",
+  "model": "fable",
   "enableAllProjectMcpServers": false,
   "hooks": {
     "PreToolUse": [

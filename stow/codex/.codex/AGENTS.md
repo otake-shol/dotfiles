@@ -48,7 +48,6 @@
 - Codex should use the `reviewer` agent after a non-trivial change only when correctness risk is elevated, such as security, concurrency, persistence, compatibility, or a public API contract.
 - Use at most two subagents per task. Do not delegate recursively, assign duplicate work, or repeat a completed scan without a concrete evidence gap.
 - Ask subagents for evidence-based summaries under 800 tokens. Keep raw logs and broad exploration out of the main thread.
-- `gpt-5.5` and Codex-Spark are manual comparison profiles; do not route to them automatically without representative eval evidence.
 
 ## Safety
 

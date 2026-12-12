@@ -144,7 +144,7 @@ dotfiles/
 graph TB
     subgraph bootstrap["bootstrap.sh（ワンコマンドセットアップ）"]
         B1[Homebrew]
-        B1 --> B2[Brewfile 55パッケージ]
+        B1 --> B2[Brewfile 64パッケージ]
         B2 --> B3[GNU Stow シンボリックリンク]
         B3 --> B4[zshプラグイン（タグ固定）]
         B4 --> B5[macOS設定]
@@ -370,27 +370,19 @@ cc                     # 最新セッション続行
 ## Codex
 
 ```bash
-codex                  # Terra / medium（Remote Controlを自動起動・接続）
-codex -p fast          # Luna / low（軽量・高頻度）
-codex -p review        # Sol / high（高精度レビュー）
-codex -p deep          # Sol / xhigh（難問専用）
-codex -p research      # GPT-5.5 / medium（研究系の比較用）
-codex -p spark         # Codex-Spark / low（最小遅延の手動利用）
+codex                  # Terra / medium
 codex review           # 非対話コードレビュー
-codex-session-cleanup  # セッションを一覧から複数選択し、確認後に完全削除
 cx                     # codex の短縮
 ~/.codex/bin/commit-push.sh "feat: ..."  # deterministicなcommit+push（指定ファイルだけなら後ろに並べる）
 ~/.codex/hooks/verify.sh .  # 手動検証
 ```
 
 通常セッションは Terra を使い、必要な場合だけ custom agent へ委譲する。
-対話セッションと `resume` / `fork` / `archive` / `delete` / `unarchive` は、standalone版があれば `$HOME` から `codex remote-control start` を実行して `unix://` のapp-serverへ接続する。各スレッドの作業ディレクトリは `-C` で明示する。`exec` / `review` などRemote非対応のサブコマンドは従来どおりローカル実行する。
+2026-12-12 に zsh の起動ラッパー（Remote Control の自動接続・同期フォルダ回避・セッション整理）とプロファイル6種を外した。12月の起動が0回で、`codex-debate` は CLI 本体だけを使うため。iCloud などの同期フォルダでは起動時にサンドボックス初期化が失敗することがあり、その場合は `$HOME` から起動する。
 
 投稿、引用、統計、画像・動画、AI回答の真偽や出所の確認には[`$fact-check`](stow/agents/.agents/skills/fact-check/SKILL.md)を指定する。主張ごとに原典、測定条件、反証、未確認点を整理し、文脈不足と誤りを区別する。`make install-agents`で配置する。
 AI と一緒に進める大きめの変更で、要件・設計を先に詰め、変更の理解を残すには`$understanding-first-development`を指定する（Claude Code からも `/understanding-first-development` で使える）。`make install-agents`で配置する。
 YouTubeの企画、調査、構造化台本、ビジュアル、Shorts、公開後改善の一貫運用には`$youtube-ops`を指定する。ジャンルを問わず人間の承認点を残しながら、反復作業と品質検査を仕組み化する。コアQ連携のMVPはGit管理外の`~/.agents/youtube/coreq/`で管理し、教材ID、図解ID、Deep Linkを`shindanshi-app`の正本と照合する。
-対話セッションの起動時、アクティブなセッションが20件以上なら24時間に1回だけ整理するか確認する。整理対象は `fzf` で複数選択し、最終確認後にRemote経由で完全削除する。閾値は `CODEX_SESSION_CLEANUP_THRESHOLD`、確認間隔（時間）は `CODEX_SESSION_CLEANUP_INTERVAL_HOURS`、自動確認の無効化は `CODEX_SESSION_CLEANUP_ENABLED=0` で変更できる。
-
 | agent | model | 用途 |
 |---|---|---|
 | `explorer` | GPT-5.6 Luna / low | 大量ファイル・ログのread-only探索 |
@@ -398,12 +390,12 @@ YouTubeの企画、調査、構造化台本、ビジュアル、Shorts、公開�
 | `expert` | GPT-5.6 Sol / high | 難しい設計・デバッグ・高リスク判断 |
 | `reviewer` | GPT-5.6 Sol / high | セキュリティ・並行性・永続化・互換性レビュー |
 
-`gpt-5.5` と Codex-Spark は自動ルーティングせず、比較や最小遅延が必要なときだけ明示的に選ぶ。subagentは最大2体、再帰なしに制限する。
+subagentは最大2体、再帰なしに制限する。
 
 `codex exec --json` のトークン使用量は次のように集計できる。複数の試行ログを渡すと、テスト成功までの累計トークン（Tokens-to-Green）を比較しやすい。
 
 ```bash
-codex exec -p fast --ephemeral --json "リポジトリ構造を要約" > /tmp/codex-fast.jsonl
+codex exec --ephemeral --json "リポジトリ構造を要約" > /tmp/codex-fast.jsonl
 ~/.codex/bin/model-usage.sh /tmp/codex-fast.jsonl
 ```
 

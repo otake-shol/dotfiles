@@ -32,6 +32,7 @@ make validate    # lint＋README整合＋構文＋絶対パス/local-state混入
 
 - **シェルスクリプト**: `#!/bin/bash` + `set -euo pipefail`、`local` 宣言、ShellCheck 準拠
 - **コミット**: Conventional Commits（`feat`, `fix`, `docs`, `refactor`, `chore` 等）。日本語本文OK
+- **ステージ**: 対象のパスを書く。`git add -A`・`git add -u`・`git add .`・`git commit -a` は使わない。`~/.claude` がこのリポジトリへのリンクで、他のセッションやアプリの変更が作業ツリーに混ざるため（Claude Code ではリポジトリ直下の `.claude/settings.json` が拒否する）
 - **ブランチ**: `master` 直接コミット可（個人リポジトリ）
 - **フォーマッタ**: Prettier（JSON/MD。プロジェクトに入っている場合）。シェルは ShellCheck で検査し、自動整形はしない
 - **スキル**: 新規作成・手順や判断基準の改修の前に [docs/skill-design.md](docs/skill-design.md) を読む

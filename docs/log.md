@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+* **Update** claude-code-settings.md に、他人に届く操作（Slack・Gmail の送信、`gh` のコメントとレビュー）を ask に入れた理由と、dotfiles だけまとめてステージを deny にするプロジェクト設定の節を足した。確かめた挙動の表に 2026-12-13 の結果を追記した。
 * **Update** claude-code-settings.md の Hooks の表で PreCompact を pre-compact.sh（command 型）に替えた。prompt 型が一度も実行されていなかった経緯と、フックの検査（`make test-hooks`・`make doctor`）を追記した。
 * **Update** claude-code-settings.md に talks の扱いを追記した。talks を非公開にして配信を talks.otake-shol.com へ移したが、main への push は配信になるため auto モードでは公開扱いを続ける。
 

@@ -96,6 +96,11 @@ class SplitSectionsTest(unittest.TestCase):
         self.assertEqual(split_sections("# 題\n\n前置き\n\n## 節\n\n本文\n"), [("節", "本文")])
 
 
+def shared_doc():
+    """検査対象の共通節をすべて持つ最小の文書。節が増えてもテストを直さずに済むよう一覧から作る。"""
+    return "".join(f"## {name}\n\n- 本文{i}\n\n" for i, name in enumerate(check["SHARED_SECTIONS"]))
+
+
 class MainTest(unittest.TestCase):
     def run_main(self, claude, codex):
         with tempfile.TemporaryDirectory() as tmp:
@@ -108,15 +113,14 @@ class MainTest(unittest.TestCase):
         return code, out.getvalue()
 
     def test_mismatch_exits_1_and_prints_the_repair(self):
-        shared = "## 資料文体ルール\n\n- 一\n\n## 説明と推敲の原則\n\n- 二\n\n## 知識ドキュメントの書き方（OKF）\n\n- 三\n"
-        code, out = self.run_main(shared, shared.replace("- 二", "- 二（古い）"))
+        changed = check["SHARED_SECTIONS"][1]
+        code, out = self.run_main(shared_doc(), shared_doc().replace("- 本文1", "- 本文1（古い）"))
         self.assertEqual(code, 1)
-        self.assertIn("✗ 「説明と推敲の原則」の本文が食い違っている", out)
+        self.assertIn(f"✗ 「{changed}」の本文が食い違っている", out)
         self.assertIn("修復:", out)
 
     def test_match_exits_0(self):
-        shared = "## 資料文体ルール\n\n- 一\n\n## 説明と推敲の原則\n\n- 二\n\n## 知識ドキュメントの書き方（OKF）\n\n- 三\n"
-        code, out = self.run_main(shared, "## Language\n\n- ja\n\n" + shared)
+        code, out = self.run_main(shared_doc(), "## Language\n\n- ja\n\n" + shared_doc())
         self.assertEqual(code, 0)
         self.assertIn("✓", out)
 

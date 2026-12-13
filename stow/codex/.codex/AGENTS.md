@@ -25,6 +25,13 @@
 - OKF を採用したディレクトリ（dotfiles の `docs/` など）では、概念を追加・変更したら `index.md` と `log.md` も更新し、`okf` スキルの検査スクリプトでエラー0を確認する。
 - README・CLAUDE.md・AGENTS.md・SKILL.md は各ツールの形式を優先し、OKF に変えない。Obsidian Vault は Vault のスキーマを優先する。
 
+## コミットと対外発信
+
+- コミットは1つの関心事にまとめる。ステージは `git add <パス>` のように自分が変えたファイルを明示して行い、コミット前に `git diff --staged` で入る内容を確かめる。
+- `git add -A`・`git add -u`・`git add .`・`git commit -a` は使わない。並行する別のセッションやツールの変更を巻き込むため。未コミットを残さないことを優先するリポジトリ（Obsidian Vault など）は対象外。
+- Slack やメールの送信、PR・Issue へのコメントやレビューの投稿など他人に届く操作の前に、送る文面と宛先を見せて承認を得る。
+- コードの修正を頼まれたことは対外発信の許可にならない。レビューコメントや Issue の URL だけを渡されたら、対応はコードの修正とコミットまでにとどめ、返信・解決済みへの変更・再レビューの依頼は頼まれたときだけ行う。
+
 ## Working Style
 
 - Read the local code and project instructions before making changes.

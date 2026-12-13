@@ -32,10 +32,37 @@ tags: [claude-code, settings]
 - SDK 経由のホスト（Orca など）では auto mode の判定が効かず、allow 外の Bash はすべて承認を求められる。読み取り系の allow はその対策（2026-11-03）
 - deny: .env/credentials/SSH鍵の読み取り、.env の編集（`.env.tpl` を含む）、rm -rf、sudo、curl|sh
 - ask: git push --force/-f、git reset --hard/rebase/clean、wget、npm publish（通常の git push は許可）
+- 他人に届く操作も ask に入れた（2026-12-13）: Slack の送信・予約送信、Gmail の送信・返信・転送、`gh pr comment`・`gh issue comment`・`gh pr review`。ask に一致した操作は auto mode の分類器が自動で通せない。分類器がコネクタの送信をどう扱うかは公式ドキュメントに書かれていないため、ルールで決めた。ログの残る約90日で Slack・Gmail の送信は0回、`gh` のコメントとレビューは4回で、確認が増える場面はほとんど無い。下書きの作成（`slack_send_message_draft`・`create_draft`）は送信ではないので入れていない
 - curl は ask から外し、auto mode の判定に任せる（2026-11-14）
 - ファイル操作の allow は `Edit(./**)`・`Write(./**)` だけ。`Read(*)`・`Glob(*)`・`Grep(*)` は既定の動き（作業フォルダ内は確認なし）と同じで、2.1.317 以降は起動時に警告が出るため外した。`Edit(*)`・`Write(*)` も同じ警告が出るため、作業フォルダ内に限る意図をパスで書いた（2026-12-10）
 
+## dotfiles だけのルール（プロジェクト設定）
+
+リポジトリ直下の `.claude/settings.json` がまとめてステージを拒否する（2026-12-13）。対象は `git add -A`・`--all`・`-u`・`--update`・`.` と `git commit -a`・`--all`。
+
+- `~/.claude` がこのリポジトリへのリンクで、他のセッションやアプリの変更が作業ツリーに混ざる。2026-12-13 に別のセッションの `git add -u` が無関係な未コミットの変更を1つのコミットに巻き込んだ
+- 全リポジトリには入れていない。ログの残る約90日のステージ約1,300回のうち約480回がまとめてステージで、最多の Obsidian Vault（205回）は未コミットを残さないことを優先している。ほかのリポジトリはグローバルの `CLAUDE.md`「コミットと対外発信」の決まりで扱う
+- プロジェクト設定はセッションを開いたリポジトリで決まる。dotfiles で開いたセッションはほかのリポジトリへ `cd` や `git -C` で移っても拒否される。ほかのリポジトリで開いたセッションが dotfiles にコミットする場合は拒否されない
+- プロジェクト設定には制限（deny・ask）だけを書く。公開リポジトリなので、clone して Claude Code で開いた人にもそのまま適用されるため
+- ルールの照合は安全の境界ではない（`sh -c` などを挟むと一致しない）。習慣を直すための仕組みとして使う
+- 決めたルールが消えていないかは `make test-permissions` が検査する
+
 ## 確かめた挙動
+
+2026-12-13 に dotfiles のセッションで Bash ツールから確かめた（ステージは `-n` のドライラン、または使い捨てのリポジトリで実行）。
+
+| 試したこと | 結果 |
+|---|---|
+| `git add -A -n`・`git add --all -n`・`cd <dir> && git add -u -n` | 拒否 |
+| `git -C <dir> add -A -n`・`git add .`・`git commit -a --dry-run` | 拒否 |
+| `git add -n .gitignore`・`git add -n ./b.txt`（対照: パスを書く） | 成功 |
+| `git commit --amend --dry-run --no-edit`（対照: `-a` で始まらない） | 成功 |
+| 非対話の子セッション（`claude -p`、allow に `Bash(gh pr *)`）で `gh pr view --help` | 成功 |
+| 同じ子セッションで `gh pr comment --help`（ask に一致） | 拒否（確認できる相手がいないため） |
+
+- プロジェクト設定の deny はファイルを置いた直後から実行中のセッションに効いた
+- ask は allow より先に効く。確認できない非対話の実行では拒否になる
+- Slack と Gmail の ask は実際の送信で試していない。ツール名はセッションのツール一覧と照合した
 
 2026-11-29 に Write ツールで確かめた。
 

@@ -12,10 +12,11 @@ allowed-tools: Bash(git *)
 1. `git status` で変更内容を確認
 2. `git diff` で差分を確認
 3. `git log --oneline -5` で直近のコミットスタイルを確認
-4. 適切なコミットメッセージを作成
-5. `git add` で変更をステージング
-6. `git commit` でコミット
-7. `git push` でプッシュ
+4. 今回の依頼で自分が変えたファイルを選ぶ。別のセッションやツールの変更が混ざっていたら含めずに報告する
+5. `git add <パス>...` で対象を明示してステージング（`git add -A`・`git add -u`・`git add .`・`git commit -a` は使わない。例外はグローバルの CLAUDE.md「コミットと対外発信」に従う）
+6. `git diff --staged` でコミットに入る内容を確認
+7. 関心事が複数あればコミットを分け、コミットメッセージを作成して `git commit`
+8. `git push` でプッシュ
 
 ## コミットメッセージ規則
 

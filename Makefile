@@ -166,7 +166,7 @@ setup-fastlane-env:
 macos-defaults:
 	@bash ./bin/apply-macos-defaults
 
-validate: lint test-validation-gates test-bootstrap test-privacy test-orca test-worktree test-hooks test-doctor test-instructions test-skills docs-check privacy-check instructions-check readme-check design-check
+validate: lint test-validation-gates test-bootstrap test-privacy test-orca test-worktree test-hooks test-permissions test-doctor test-instructions test-skills docs-check privacy-check instructions-check readme-check design-check
 	@if [ "$${CI:-}" = "true" ]; then \
 	  $(MAKE) check-conflicts; \
 	else \
@@ -398,6 +398,11 @@ test-worktree:
 .PHONY: test-hooks
 test-hooks:
 	@python3 -B -m unittest discover -s tests -p 'test_claude_hooks.py'
+
+# 決めた確認・拒否のルール（対外送信の ask、このリポジトリでのまとめてステージの deny）が消えていないか
+.PHONY: test-permissions
+test-permissions:
+	@python3 -B -m unittest discover -s tests -p 'test_claude_permissions.py'
 
 # make doctor の「実機とのずれ」検査（bin/doctor-drift）の判定
 .PHONY: test-doctor

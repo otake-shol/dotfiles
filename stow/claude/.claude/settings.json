@@ -350,7 +350,7 @@
       "### Org-wide",
       "**Organization**: None configured",
       "**Cloud provider(s)**: None configured",
-      "**Repository visibility**: repositories under github.com/otake-shol are the user's own and private by default. PUBLIC exceptions: otake-shol/dotfiles and otake-shol/talks — treat pushes to those as publishing",
+      "**Repository visibility**: repositories under github.com/otake-shol are the user's own and private by default. PUBLIC exception: otake-shol/dotfiles — treat pushes to it as publishing. otake-shol/talks is private, but its main branch deploys the deck folders to https://talks.otake-shol.com/ — treat pushes to its main as publishing too",
       "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
       "**Secrets management**: repos use .env / .env.* (gitignored; dotfiles tracks .env.tpl as a template) — treat .env* contents as secrets, never commit them",
       "**Default / protected branches**: default branch is `master` or `main` depending on the repo; protected-branch status not queryable here — do not assume unprotected",
@@ -369,7 +369,7 @@
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
       "### User-specific",
       "**Primary use of Claude Code**: personal and sole-proprietor work across the user's own repos — an Obsidian knowledge vault, iOS/Expo exam apps, web sites, slide decks, and dotfiles maintenance (personal posture, no employer code)",
-      "**Trusted repos**: any repo under github.com/otake-shol that is the current working directory, and its origin remote. For the public ones (dotfiles, talks), only that repo's own work belongs there — no content ported from private repos or the vault, and secrets/sensitive data are never cleared into them",
+      "**Trusted repos**: any repo under github.com/otake-shol that is the current working directory, and its origin remote. For the ones that publish (dotfiles is public; talks deploys to the web), only that repo's own work belongs there — no content ported from private repos or the vault, and secrets/sensitive data are never cleared into them",
       "**Org-specific CLiIs**: None configured",
       "In the dotfiles repo, actions under stow/, Makefile targets (bootstrap, doctor, check, lint, etc.), and bash bootstrap.sh invocations are routine"
     ]

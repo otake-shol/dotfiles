@@ -49,7 +49,7 @@ tags: [claude-code, settings]
 
 ## auto モードの環境記述とキーバインド
 
-- `autoMode.environment` は分類器がユーザーレベルの設定からだけ読み、全プロジェクトに効く。dotfiles 専用の記述だったため、github.com/otake-shol 配下の自分のリポジトリ全体を信頼先とし、公開の dotfiles・talks への push だけを公開扱いにした。既定の項目を失わないよう先頭に `"$defaults"` を入れた（2026-12-12）
+- `autoMode.environment` は分類器がユーザーレベルの設定からだけ読み、全プロジェクトに効く。dotfiles 専用の記述だったため、github.com/otake-shol 配下の自分のリポジトリ全体を信頼先とし、公開の dotfiles・talks への push だけを公開扱いにした。既定の項目を失わないよう先頭に `"$defaults"` を入れた（2026-12-12）。talks は 2026-12-13 に非公開にしたが、main への push で各デッキが talks.otake-shol.com に配信されるため公開扱いを続ける
 - `keybindings.json` のアクション名は `名前空間:動作` か `command:<名前>`。`clear`・`retry` など一覧に無い名前は読み飛ばされていたため外し、`ctrl+shift+c` を `command:copy` にした（2026-12-12）
 - auto-format.sh の shfmt は未導入で動いていなかった。導入すると既存スクリプトが一斉に整形されるため、分岐を外した（2026-12-12）
 

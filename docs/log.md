@@ -1,5 +1,9 @@
 # docs の更新履歴
 
+## 2026-12-13
+
+* **Update** claude-code-settings.md に talks の扱いを追記した。talks を非公開にして配信を talks.otake-shol.com へ移したが、main への push は配信になるため auto モードでは公開扱いを続ける。
+
 ## 2026-12-12
 
 * **Update** claude-code-settings.md に auto モードの環境記述・キーバインド・自動フォーマットの変更と理由を足した。

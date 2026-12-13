@@ -13,7 +13,9 @@ Claude Code を従量課金で使うときにコストへ効く設定と料金�
 
 # effort
 
-- 切替は `/model <alias>` と `/effort <level>`
+- 切替は `/model <alias>` と `/effort <level>`。どちらも選んだ値を既定として settings.json に保存する（モデルは `model`、effort はモデルごとに `modelSettings`）。`~/.claude` は dotfiles へのリンクのため、保存した値は dotfiles の差分になる
+- そのセッションだけ変えるときは `/model` か `/effort` で一覧を開き、Enter の代わりに `s` を押す（v2.1.257 以降）。`claude --model <alias>` で起動しても既定は変わらない。`/effort max` はそのセッションだけに効く
+- 既定の effort は Fable 5.2・Opus 5.5・Sonnet 5.5・Haiku 5.5 が medium、Opus 4.7 が xhigh、ほかのモデルが high。ユーザー設定の最上位の `effortLevel` は Fable 5.2・Opus 5.5・Sonnet 5.5・Haiku 5.5 とそれ以降のモデルでは無視されるため、settings.json に置かない
 - 未対応の effort 値はそのモデルの上限に自動で fallback する（例: Opus 4.6 で xhigh → high）
 - thinking は output トークンとして課金される。コスト優先のセッションは `/effort low〜medium` に落とす
 
@@ -39,3 +41,9 @@ input / output の100万トークンあたりの料金。
 | Opus 4.8 | $5 | $25 |
 | Sonnet 5 | $3 | $15 |
 | Haiku 4.5 | $1 | $5 |
+
+# 出典
+
+2026-12-14 に確認。
+
+- effort とモデルの切替: https://code.claude.com/docs/en/model-config

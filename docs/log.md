@@ -1,5 +1,9 @@
 # docs の更新履歴
 
+## 2026-12-14
+
+* **Update** claude-code-cost.md の effort の節に、`/model` と `/effort` が選んだ値を settings.json に保存すること、そのセッションだけ変える方法、モデルごとの既定の effort を足した。settings.json から `"effortLevel": "xhigh"` を外したため（ユーザー設定の最上位の `effortLevel` は Fable 5.2・Opus 5.5 などの現行モデルでは無視される）。
+
 ## 2026-12-13
 
 * **Update** claude-code-settings.md に、他人に届く操作（Slack・Gmail の送信、`gh` のコメントとレビュー）を ask に入れた理由と、dotfiles だけまとめてステージを deny にするプロジェクト設定の節を足した。確かめた挙動の表に 2026-12-13 の結果を追記した。

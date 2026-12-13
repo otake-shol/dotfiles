@@ -9,7 +9,7 @@ tags: [claude-code, cost]
 
 Claude Code を従量課金で使うときにコストへ効く設定と料金の目安をまとめる。モデルと effort の使い分けの方針は `stow/claude/.claude/CLAUDE.md` の「モデル・effort の使い分け」にあり、この文書はその根拠になる数値と注意点を持つ。料金や課金の話題のときだけ参照する。
 
-値は 2026-11 時点で CLAUDE.md に書かれていたものを移した。料金は改定されるため、金額を根拠に判断するときは公式の料金表で確かめる。
+料金・fast mode とモデル・effort の切替は 2026-12-14 に公式の文書で確かめた（末尾の出典）。そのほかの項目は 2026-11 に CLAUDE.md から移したもの。料金は改定されるため、金額を根拠に判断するときは公式の料金表で確かめる。
 
 # effort
 
@@ -21,29 +21,35 @@ Claude Code を従量課金で使うときにコストへ効く設定と料金�
 
 # fast mode
 
-- fast mode（`/fast`）は Opus のみで料金は2倍
+- fast mode（`/fast`）は Fable 5.2 と Opus 5.5 で使える（Opus 5 は research preview）。料金は通常の2倍（Fable 5.2 は input $16・output $80、Opus 5.5 は input $8・output $40）
+- サブスクリプション（Pro・Max など）ではプランの利用枠に残りがあっても利用クレジットから引かれる。利用クレジットを有効にしていないと使えない
 - ライブデバッグなどの対話作業向け。バッチや長時間タスクでは使わない
-- セッション途中で ON にすると履歴分も fast 料金になる。使うならセッション開始時に ON にする
+- 会話の途中で初めて ON にすると、それまでの会話が fast mode の料金のキャッシュ書き込みとして課金される。通常速度とはキャッシュが別のため、切り替えるたびに会話の一部か全部がまた課金される。使うならセッション開始時に ON にする
 
 # prompt cache
 
 - TTL は5分または1時間。セッションによって異なり、overage 時は5分に落ちる
 - 実際の残り時間は statusline のキャッシュ表示（`あとNm` / `❄cold`）で確認する
-- 冷えてから再開すると全コンテキストを再書き込みする。cache write は5分 TTL で1.25倍、1時間 TTL で2倍、cache read は0.1倍
+- 冷えてから再開すると全コンテキストを再書き込みする。cache write は input の1.25倍（5分 TTL）か2倍（1時間 TTL）。cache read は Fable 5.2 が0.025倍、Opus 5.5 と Sonnet 5.5 が0.05倍、Haiku 5.5 などほかのモデルが0.1倍
 - 長い CLAUDE.md や巨大なコンテキストほど再開コストが増える
 
 # 料金の目安
 
-input / output の100万トークンあたりの料金。
+100万トークンあたりの API の定価。
 
-| モデル | input | output |
-|--------|-------|--------|
-| Opus 4.8 | $5 | $25 |
-| Sonnet 5 | $3 | $15 |
-| Haiku 4.5 | $1 | $5 |
+| モデル | input | output | cache write（5分） | cache write（1時間） | cache read |
+|--------|-------|--------|-------------------|---------------------|------------|
+| Fable 5.2 | $8 | $40 | $10 | $16 | $0.20 |
+| Opus 5.5 | $4 | $20 | $5 | $8 | $0.20 |
+| Sonnet 5.5 | $2 | $10 | $2.50 | $4 | $0.10 |
+| Haiku 5.5 | $0.10 | $0.50 | $0.125 | $0.20 | $0.01 |
+
+Haiku 5.5 は10万トークン以下のプロンプトの値。10万トークンを超えるプロンプトではどの項目も5倍になる。
 
 # 出典
 
 2026-12-14 に確認。
 
+- 料金: https://platform.claude.com/docs/en/about-claude/pricing
+- fast mode: https://code.claude.com/docs/en/fast-mode
 - effort とモデルの切替: https://code.claude.com/docs/en/model-config

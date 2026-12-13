@@ -3,6 +3,7 @@
 ## 2026-12-14
 
 * **Update** claude-code-cost.md の effort の節に、`/model` と `/effort` が選んだ値を settings.json に保存すること、そのセッションだけ変える方法、モデルごとの既定の effort を足した。settings.json から `"effortLevel": "xhigh"` を外したため（ユーザー設定の最上位の `effortLevel` は Fable 5.2・Opus 5.5 などの現行モデルでは無視される）。
+* **Update** claude-code-cost.md の料金表を Fable 5.2・Opus 5.5・Sonnet 5.5・Haiku 5.5 の値にし、cache write と cache read の列を足した。cache read の倍率がモデルで違うこと、fast mode が Fable 5.2 でも使えることとサブスクリプションでの課金を反映し、出典の節に公式の文書を足した。
 
 ## 2026-12-13
 

@@ -32,6 +32,7 @@ tags: [claude-code, settings]
 - SDK 経由のホスト（Orca など）では auto mode の判定が効かず、allow 外の Bash はすべて承認を求められる。読み取り系の allow はその対策（2026-11-03）
 - deny: .env/credentials/SSH鍵の読み取り、.env の編集（`.env.tpl` を含む）、rm -rf、sudo、curl|sh
 - ask: git push --force/-f、git reset --hard/rebase/clean、wget、npm publish（通常の git push は許可）
+- `git push --no-verify` も ask に入れた（2026-12-14）。dotfiles と talks の push 前の検査（公開してよい内容かの確認）を黙って飛ばせないようにするため。`git push origin master --no-verify` のように後ろに付けた形も止める
 - 他人に届く操作も ask に入れた（2026-12-13）: Slack の送信・予約送信、Gmail の送信・返信・転送、`gh pr comment`・`gh issue comment`・`gh pr review`。ask に一致した操作は auto mode の分類器が自動で通せない。分類器がコネクタの送信をどう扱うかは公式ドキュメントに書かれていないため、ルールで決めた。ログの残る約90日で Slack・Gmail の送信は0回、`gh` のコメントとレビューは4回で、確認が増える場面はほとんど無い。下書きの作成（`slack_send_message_draft`・`create_draft`）は送信ではないので入れていない
 - curl は ask から外し、auto mode の判定に任せる（2026-11-14）
 - ファイル操作の allow は `Edit(./**)`・`Write(./**)` だけ。`Read(*)`・`Glob(*)`・`Grep(*)` は既定の動き（作業フォルダ内は確認なし）と同じで、2.1.317 以降は起動時に警告が出るため外した。`Edit(*)`・`Write(*)` も同じ警告が出るため、作業フォルダ内に限る意図をパスで書いた（2026-12-10）

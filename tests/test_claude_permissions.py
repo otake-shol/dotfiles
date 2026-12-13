@@ -42,6 +42,12 @@ SWEEP_DENY = {
     "Bash(git -C * add -u*)",
 }
 
+# push 前の検査（公開してよい内容かの確認）を飛ばす push。黙って飛ばせないよう確認する。
+PUSH_HOOK_SKIP_ASK = {
+    "Bash(git push --no-verify*)",
+    "Bash(git push * --no-verify*)",
+}
+
 MCP_RULE = re.compile(r"^mcp__[A-Za-z0-9_-]+?__[A-Za-z0-9_-]+$")
 
 
@@ -53,6 +59,10 @@ class UserSettingsTest(unittest.TestCase):
     def test_outbound_operations_ask_first(self):
         missing = OUTBOUND_ASK - set(permissions(USER_SETTINGS).get("ask", []))
         self.assertEqual(missing, set(), "他人に届く操作の確認ルールが消えている")
+
+    def test_push_hook_skip_asks_first(self):
+        missing = PUSH_HOOK_SKIP_ASK - set(permissions(USER_SETTINGS).get("ask", []))
+        self.assertEqual(missing, set(), "push 前の検査を飛ばす push の確認ルールが消えている")
 
     def test_mcp_rules_name_a_server_and_a_tool(self):
         rules = [rule for rule in permissions(USER_SETTINGS).get("ask", []) if rule.startswith("mcp__")]

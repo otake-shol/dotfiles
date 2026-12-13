@@ -141,8 +141,8 @@ doctor:
 	env_file="$$HOME/.config/fastlane/env"; \
 	if [ ! -f "$$env_file" ]; then \
 		printf "  \033[33m⚠\033[0m %s 未作成 (修復: make setup-fastlane-env)\n" "$$env_file"; \
-	elif grep -qE '"<[^"]+>"' "$$env_file"; then \
-		count=$$(grep -cE '"<[^"]+>"' "$$env_file"); \
+	elif grep -qE '^[^#]*"<[^"]+>"' "$$env_file"; then \
+		count=$$(grep -cE '^[^#]*"<[^"]+>"' "$$env_file"); \
 		printf "  \033[33m⚠\033[0m %s にプレースホルダー残 %s個 (修復: make setup-fastlane-env)\n" "$$env_file" "$$count"; \
 	else \
 		printf "  \033[32m✓\033[0m %s\n" "$$env_file"; \
@@ -288,6 +288,8 @@ new-mac:
 	  "" \
 	  "  - 旧PCで事前に make snapshot → .snapshot/<ts>/ を新PCにコピー" \
 	  "  - 新PCで make snapshot → 旧PCの .snapshot/ と diff して欠落確認" \
+	  "  - 操作履歴も旧PCからコピー（利用実績の棚卸しに使う。消えると遡れない）:" \
+	  "      ~/.local/share/atuin/  ~/.claude/history.jsonl  ~/.claude/projects/  ~/.codex/history.jsonl" \
 	  ""
 
 doctor-plan:

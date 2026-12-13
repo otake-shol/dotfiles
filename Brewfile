@@ -13,7 +13,6 @@ tap "xcodesorg/made"              # xcodes(Xcodeのバージョン管理CLI)
 # ========================================
 
 # --- Git ---
-brew "git"                         # Homebrew版で最新機能
 brew "gh"                          # GitHub公式CLI
 brew "git-secrets"                 # APIキー誤コミット防止(グローバルhook)
 brew "git-delta"                   # diff表示: side-by-side+シンタックスハイライト
@@ -33,9 +32,6 @@ brew "bat"                         # cat代替: ハイライト+行番号+Git統
 brew "eza"                         # ls代替: アイコン+Git状態+ツリー
 brew "fd"                          # find代替: 高速+.gitignore尊重
 brew "ripgrep"                     # grep代替: 高速+Unicode対応
-brew "curl"                        # macOS標準より新しいバージョン
-brew "jq"                          # JSON処理
-brew "tree"                        # ディレクトリツリー表示
 
 # --- 開発ツール ---
 brew "stow"                        # dotfilesシンボリックリンク管理
@@ -105,6 +101,7 @@ mas "LINE", id: 539883307          # メッセージング(個人/家族・Mac A
 
 # --- 開発・AI ---
 cask "claude"                      # Claudeデスクトップアプリ(公式チャットGUI)
+cask "chatgpt"                     # ChatGPTデスクトップアプリ
 cask "claude-code@latest"          # Claude Code CLI(公式cask・claudeバイナリ・即時最新)
 cask "codex"                       # OpenAI Codex CLI(デスクトップ版はbootstrapで導入)
 cask "grok-bot"                    # Grok Botデスクトップアプリ(AIエージェント)
@@ -113,9 +110,11 @@ cask "google-gemini"               # Geminiデスクトップアプリ
 cask "zed"                         # 軽量コードエディタ(サブ)
 cask "ghostty"                     # ターミナル(GPU描画)
 cask "cmux"                        # AIエージェント向けターミナル(縦タブ・通知)
+cask "vercel"                      # Vercel CLI(デプロイ・ログ確認。旧 formula vercel-cli)
 cask "tailscale-app"               # メッシュVPN(WireGuard)
 # cask "muse"                      # Meta Muse: 署名付きURLのためHomebrewで無効化中(2026-10-01)
 # 手動導入: https://ai.meta.com/muse/download/ (macOS 14以降)
+# VOICEVOX: cask がないため手動導入 https://voicevox.hiroshiba.jp/ (音声合成)
 cask "orbstack"                    # Docker Desktop代替(軽量+高速)
 
 # --- フォント ---

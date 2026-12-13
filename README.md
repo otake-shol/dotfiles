@@ -75,6 +75,7 @@ make runtimes-install      # Java/Node/Python/Terraform が必要になった時
 
 - 旧PCで事前に `make snapshot` → `.snapshot/<ts>/` を新PCへコピー
 - 新PCで `make snapshot` → 旧PCの `.snapshot/` と `diff` して欠落確認
+- 操作履歴も旧PCからコピー（利用実績の棚卸しに使う）: `~/.local/share/atuin/`、`~/.claude/history.jsonl`、`~/.claude/projects/`、`~/.codex/history.jsonl`
 
 `~/.gitconfig.local`, `~/.zshrc.local`, `~/.config/fastlane/env`, App Store Connect の `.p8` など、個人情報・秘密情報はdotfilesへ入れず、1PasswordやiCloud Drive等から復元する。
 
@@ -101,20 +102,6 @@ $coreq-production 財務・会計002の既存成果物を確認し、不足す�
 ```
 
 読み取り専用の`inspect-set.mjs`は台本・生成ジョブの版と素材の存在を確認する。原典の正確性や本人の試聴完了を自動判定しない。使い方と再開時の記録項目はスキル本文を参照。
-
-## パーソナルエージェント
-
-[personal-agent](stow/agents/.agents/skills/personal-agent/SKILL.md)で個人のObsidian Vaultを参照し、相談、判断の記録、振り返りを行う。`make install-agents` でスキルを配置する。個人の事実と判断はVaultに保存する。
-
-Vaultの指定順は会話で指定した場所、環境変数 `PERSONAL_KNOWLEDGE_VAULT`、既定の `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/obsidian`。`00_meta/personal-agent.md` があれば入口に使い、なければ既存の構成資料とMOCから参照する。
-
-```text
-$personal-agent 個人開発の記録を読んで次に進めることを整理して
-$personal-agent 今の会話で決めた内容と理由を記録して
-$personal-agent 直近7日の個人開発を振り返って
-```
-
-相談のみの依頼では記録を変更しない。記録依頼では既存の配置・テンプレート・スキーマに従い、根拠と未確認事項を残す。
 
 ## ディレクトリ構造
 
@@ -144,7 +131,7 @@ dotfiles/
 graph TB
     subgraph bootstrap["bootstrap.sh（ワンコマンドセットアップ）"]
         B1[Homebrew]
-        B1 --> B2[Brewfile 75パッケージ]
+        B1 --> B2[Brewfile 73パッケージ]
         B2 --> B3[GNU Stow シンボリックリンク]
         B3 --> B4[zshプラグイン（タグ固定）]
         B4 --> B5[macOS設定]
@@ -180,7 +167,7 @@ graph TB
 |-----------|------|-------------|
 | **zsh** | シェル設定（モジュール分割・遅延読み込み・11エイリアス・p10k＋3プラグイン（oh-my-zsh なし）） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
 | **git** | Git設定（delta・git-secrets 8パターン） | `.gitconfig`, `.gitignore_global`, `.commit-template.txt`, `.editorconfig` |
-| **claude** | Claude Code（3 hookスクリプト・8コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
+| **claude** | Claude Code（3 hookスクリプト・6コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
 | **codex** | Codex CLI（config・AGENTS・hook・MCP） | `.codex/config.toml`, `.codex/AGENTS.md`, `.codex/hooks/` |
 | **design** | OVS図解・チャート・媒体別画像・アプリデザイン・物語型スライド | `.config/otake/visual-system/`, `.local/bin/ovs`, `.agents/design/`, `.agents/skills/{otake-visual,exam-app-design-system,create-story-slides,lt-deck}/` |
 | **bat** | cat代替（シンタックスハイライト・行番号） | `.config/bat/config` |
@@ -357,7 +344,7 @@ c                      # 起動
 cc                     # 最新セッション続行
 ```
 
-カスタムコマンド: `/verify`, `/commit-push`, `/review`, `/worktree`, `/slides`, `/pc-checkup`, `/release-ios`, `/factory`
+カスタムコマンド: `/verify`, `/commit-push`, `/worktree`, `/slides`, `/release-ios`, `/factory`
 
 `/worktree` の[共通スキル](stow/agents/.agents/skills/source-command-worktree/SKILL.md)には不要候補の読み取り専用診断を含む。`python3 ~/.agents/skills/source-command-worktree/scripts/diagnose.py --parent ~/projects` で親ディレクトリ直下のリポジトリを棚卸しできる。未追跡・ignoredファイルや使用中の兆候は保留し、fetch・削除は行わない。診断テストは `make test-worktree`。
 

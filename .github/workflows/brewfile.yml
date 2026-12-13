@@ -35,6 +35,8 @@ jobs:
         run: |
           brew bundle list --taps --file=Brewfile | while IFS= read -r tap; do
             brew tap "$tap"
+            # Homebrew 7 は公式以外の tap を brew trust するまで読み込まない
+            brew trust --tap "$tap"
           done
 
       - name: Check Homebrew formulae and casks are available

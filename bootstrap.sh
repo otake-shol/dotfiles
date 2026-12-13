@@ -279,6 +279,12 @@ elif [ -f "$SCRIPT_DIR/Brewfile" ]; then
     BUNDLE_ARGS=(--file="$SCRIPT_DIR/Brewfile" --no-upgrade)
     [[ "$VERBOSE" = true ]] && BUNDLE_ARGS+=(--verbose)
     [[ "$CLI_ONLY" = true ]] && BUNDLE_ARGS+=(--no-cask)
+    # Homebrew 7 は公式以外の tap を brew trust するまで読み込まない（Brewfile の tap 行だけを信頼する）
+    while IFS= read -r brewfile_tap; do
+        [ -n "$brewfile_tap" ] || continue
+        brew tap "$brewfile_tap" >/dev/null 2>&1 || true
+        brew trust --tap "$brewfile_tap" >/dev/null 2>&1 || true
+    done < <(brew bundle list --taps --file="$SCRIPT_DIR/Brewfile" 2>/dev/null || true)
     if ! brew bundle "${BUNDLE_ARGS[@]}"; then
         echo -e "${YELLOW}⚠ 一部パッケージのインストールに失敗しました${NC}"
         ask "失敗がありますが続行しますか?" || exit 1

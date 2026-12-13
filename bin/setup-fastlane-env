@@ -98,7 +98,7 @@ prompt_var APP_STORE_CONNECT_API_KEY_KEY_FILEPATH ".p8 ファイルの絶対パ�
 ensure_asc_aliases
 
 echo ""
-remaining=$(grep -cE '"<[^"]+>"' "$ENV_FILE" 2>/dev/null || true)
+remaining=$(grep -cE '^[^#]*"<[^"]+>"' "$ENV_FILE" 2>/dev/null || true)
 remaining=${remaining:-0}
 if [ "$remaining" -gt 0 ]; then
   echo "⚠ プレースホルダー残: ${remaining}個"

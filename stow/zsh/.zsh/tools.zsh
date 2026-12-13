@@ -69,9 +69,9 @@ _fastlane_env_reminder() {
   local env_file="$HOME/.config/fastlane/env"
   if [[ ! -f "$env_file" ]]; then
     echo "fastlane env 未作成。'cd ~/dotfiles && make setup-fastlane-env' でセットアップしてください。"
-  elif grep -qE '"<[^"]+>"' "$env_file" 2>/dev/null; then
+  elif grep -qE '^[^#]*"<[^"]+>"' "$env_file" 2>/dev/null; then
     local count
-    count=$(grep -cE '"<[^"]+>"' "$env_file")
+    count=$(grep -cE '^[^#]*"<[^"]+>"' "$env_file")
     echo "fastlane env にプレースホルダーが${count}個残っています。'cd ~/dotfiles && make setup-fastlane-env' で更新してください。"
   fi
 }

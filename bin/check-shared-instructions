@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Claude Code と Codex の指示ファイルに二重に持つ節の一致検査。
+
+グローバルの CLAUDE.md と Codex の AGENTS.md は、ツールに依らない決まりを同じ文面で
+持っている。片方だけを直すと、使うエージェントによって守る決まりが変わる。
+その食い違いをコミット前に止める。
+
+  共通の節  SHARED_SECTIONS の見出し（「## 」）が両方にあり、本文が一致すること
+  一覧もれ  一覧に無い見出しが両方に現れていないこと
+
+共通の節を足すときは両方のファイルに同じ文面で書き、SHARED_SECTIONS にも足す。
+
+終了コード: 0 = 一致、1 = 食い違いあり
+"""
+
+import argparse
+import difflib
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CLAUDE_MD = ROOT / "stow/claude/.claude/CLAUDE.md"
+CODEX_AGENTS_MD = ROOT / "stow/codex/.codex/AGENTS.md"
+CLAUDE_LABEL = "CLAUDE.md"
+CODEX_LABEL = "Codex の AGENTS.md"
+SHARED_SECTIONS = (
+    "資料文体ルール",
+    "説明と推敲の原則",
+    "知識ドキュメントの書き方（OKF）",
+)
+
+
+def split_sections(text):
+    """(見出し, 本文) を出現順に返す。「### 」以下は親の「## 」の本文に含める。"""
+    sections = []
+    in_fence = False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+        if not in_fence and line.startswith("## "):
+            sections.append((line[3:].strip(), []))
+            continue
+        if sections:
+            sections[-1][1].append(line.rstrip())
+    return [(name, "\n".join(body).strip("\n")) for name, body in sections]
+
+
+def compare(claude_text, codex_text, shared=SHARED_SECTIONS):
+    """食い違いの説明を一覧で返す。空なら一致。"""
+    claude = dict(split_sections(claude_text))
+    codex = dict(split_sections(codex_text))
+    problems = []
+    for name in shared:
+        missing = [label for label, found in ((CLAUDE_LABEL, claude), (CODEX_LABEL, codex))
+                   if name not in found]
+        if missing:
+            problems.append(f"「{name}」が {'・'.join(missing)} に無い")
+            continue
+        if claude[name] != codex[name]:
+            diff = "\n".join(difflib.unified_diff(
+                claude[name].splitlines(), codex[name].splitlines(),
+                CLAUDE_LABEL, CODEX_LABEL, lineterm="", n=0))
+            problems.append(f"「{name}」の本文が食い違っている\n{diff}")
+    for name in claude:
+        if name in codex and name not in shared:
+            problems.append(
+                f"「{name}」が両方にあるが共通の節の一覧に無い"
+                "（bin/check-shared-instructions の SHARED_SECTIONS に足すか、見出しを変える）")
+    return problems
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--claude", type=Path, default=CLAUDE_MD, help="CLAUDE.md のパス")
+    parser.add_argument("--codex", type=Path, default=CODEX_AGENTS_MD, help="Codex の AGENTS.md のパス")
+    args = parser.parse_args(argv)
+    problems = compare(args.claude.read_text(encoding="utf-8"),
+                       args.codex.read_text(encoding="utf-8"))
+    print("▶ 指示ファイルの共通節チェック")
+    if problems:
+        for problem in problems:
+            print(f"  ✗ {problem}")
+        print("  修復: 同じ文面を両方に書く"
+              "（stow/claude/.claude/CLAUDE.md と stow/codex/.codex/AGENTS.md）")
+        return 1
+    print(f"  ✓ 共通の節 {len(SHARED_SECTIONS)} 個が一致")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

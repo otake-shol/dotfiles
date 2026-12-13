@@ -45,6 +45,7 @@ make validate    # lint＋README整合＋構文＋絶対パス/local-state混入
 - validate が落ちたら、出力に表示される**修復コマンドを実行してから**コミットする
   - 例: Brewfile のパッケージを増減 → `make readme-sync`（README のパッケージ件数を同期）
   - 例: stow パッケージを増減 → `make readme-sync`（同上）
+  - 例: グローバルの `CLAUDE.md` か Codex の `AGENTS.md` の共通節（資料文体ルールなど）を直した → もう片方にも同じ文面を入れる（確認は `make instructions-check`）
 - 「変更 → validate → 落ちたら修復 → 再 validate → green を確認 → commit」を1セットとする
 
 ## 触ってはいけないもの

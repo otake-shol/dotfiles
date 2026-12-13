@@ -47,6 +47,7 @@ help:
 	@echo "  make stats            パッケージ数を表示"
 	@echo "  make readme-check     README内の件数が実体と一致するか確認"
 	@echo "  make readme-sync      README内の件数を実体に合わせて自動更新"
+	@echo "  make instructions-check CLAUDE.md と Codex の AGENTS.md の共通節が同じ文面か確認"
 	@echo "  make runtimes-install asdf plugin/runtime を .tool-versions から導入"
 	@echo "  make versions-audit   .tool-versions の固定バージョン確認"
 	@echo "  make setup-fastlane-env  fastlane用環境変数を対話的にセットアップ"
@@ -165,7 +166,7 @@ setup-fastlane-env:
 macos-defaults:
 	@bash ./bin/apply-macos-defaults
 
-validate: lint test-validation-gates test-bootstrap test-privacy test-orca test-worktree test-hooks test-doctor test-skills docs-check privacy-check readme-check design-check
+validate: lint test-validation-gates test-bootstrap test-privacy test-orca test-worktree test-hooks test-doctor test-instructions test-skills docs-check privacy-check instructions-check readme-check design-check
 	@if [ "$${CI:-}" = "true" ]; then \
 	  $(MAKE) check-conflicts; \
 	else \
@@ -402,6 +403,16 @@ test-hooks:
 .PHONY: test-doctor
 test-doctor:
 	@python3 -B -m unittest discover -s tests -p 'test_doctor_*.py'
+
+# CLAUDE.md と Codex の AGENTS.md に二重に持つ節が同じ文面か（bin/check-shared-instructions）
+.PHONY: instructions-check
+instructions-check:
+	@python3 bin/check-shared-instructions
+
+# 上の一致検査（bin/check-shared-instructions）の判定
+.PHONY: test-instructions
+test-instructions:
+	@python3 -B -m unittest discover -s tests -p 'test_shared_instructions.py'
 
 # 共有スキルの scripts/*.test.mjs をまとめて実行する（docs/skill-design.md の回帰テスト）
 .PHONY: test-skills

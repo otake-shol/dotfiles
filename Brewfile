@@ -106,7 +106,6 @@ cask "chatgpt"                     # ChatGPTデスクトップアプリ
 cask "claude-code@latest"          # Claude Code CLI(公式cask・claudeバイナリ・即時最新)
 cask "codex"                       # OpenAI Codex CLI(デスクトップ版はbootstrapで導入)
 cask "grok-bot"                    # Grok Botデスクトップアプリ(AIエージェント)
-cask "grok-build-app"              # Grok Build(AIコードエディタ)
 cask "vercel"                      # Vercel CLI(デプロイ・ログ確認。旧 formula vercel-cli)
 # cask "muse"                      # Meta Muse: 署名付きURLのためHomebrewで無効化中(2026-10-01)
 # 手動導入: https://ai.meta.com/muse/download/ (macOS 14以降)

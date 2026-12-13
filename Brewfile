@@ -1,5 +1,8 @@
 # Brewfile - Homebrewパッケージ管理
 # 使用方法: brew bundle --file=Brewfile
+#
+# 方針: 新しいMacに入れたいものだけを書く。
+# 試しに入れただけのアプリや使わなくなったアプリは、実機に残っていても書かない。
 
 # ========================================
 # Third-party Taps
@@ -94,9 +97,7 @@ cask "obsidian"                    # Markdownナレッジベース(Vault設定�
 cask "slack"                       # チームコミュニケーション
 cask "discord"                     # コミュニティ・ボイスチャット
 cask "zoom"                        # Web会議(顧客ヒアリング・初回導入はsudo要=通常ターミナルで実行)
-cask "figma"                       # デザインツール
 cask "libreoffice"                 # Office互換(docx・pptx・xlsx の変換と確認)
-cask "blender"                     # 3D制作
 mas "LINE", id: 539883307          # メッセージング(個人/家族・Mac App Store版・要mas)
 
 # --- 開発・AI ---
@@ -106,12 +107,7 @@ cask "claude-code@latest"          # Claude Code CLI(公式cask・claudeバイ�
 cask "codex"                       # OpenAI Codex CLI(デスクトップ版はbootstrapで導入)
 cask "grok-bot"                    # Grok Botデスクトップアプリ(AIエージェント)
 cask "grok-build-app"              # Grok Build(AIコードエディタ)
-cask "google-gemini"               # Geminiデスクトップアプリ
-cask "zed"                         # 軽量コードエディタ(サブ)
-cask "ghostty"                     # ターミナル(GPU描画)
-cask "cmux"                        # AIエージェント向けターミナル(縦タブ・通知)
 cask "vercel"                      # Vercel CLI(デプロイ・ログ確認。旧 formula vercel-cli)
-cask "tailscale-app"               # メッシュVPN(WireGuard)
 # cask "muse"                      # Meta Muse: 署名付きURLのためHomebrewで無効化中(2026-10-01)
 # 手動導入: https://ai.meta.com/muse/download/ (macOS 14以降)
 # VOICEVOX: cask がないため手動導入 https://voicevox.hiroshiba.jp/ (音声合成)

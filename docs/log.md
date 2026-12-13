@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+* **Update** claude-code-settings.md の Hooks の表で PreCompact を pre-compact.sh（command 型）に替えた。prompt 型が一度も実行されていなかった経緯と、フックの検査（`make test-hooks`・`make doctor`）を追記した。
 * **Update** claude-code-settings.md に talks の扱いを追記した。talks を非公開にして配信を talks.otake-shol.com へ移したが、main への push は配信になるため auto モードでは公開扱いを続ける。
 
 ## 2026-12-12

@@ -16,10 +16,13 @@ tags: [claude-code, settings]
 | auto-format.sh | PostToolUse (Edit\|Write) | プロジェクトの Prettier・ESLint で自動フォーマット（シェルは対象外） |
 | notify.sh | Notification | macOS通知 |
 | Orca の agent hook | ほぼ全イベント | Orca へのエージェント状態の通知（Orca が自動で書き込む。手で編集しない） |
-| プロンプト型 | PreCompact | コンパクション前に重要情報を要約 |
+| pre-compact.sh | PreCompact | コンパクションの要約に残す項目を指示（制約の原文・失敗した手・検証結果・STATE.md） |
 
 - 完了検証（verify）はグローバルの Stop hook では行わない。各リポジトリの `npm run verify` と CI、リポジトリ単位の Stop hook で担保する（`stow/claude/.claude/engineering-quality.md`）
 - 手動の検証は `verify.sh`。型チェック、Lint、テスト、`make validate` を実行し、実行できたチェックが0件なら終了コード2で「検証していない」と返す
+- PreCompact が対応する型は command・http・mcp_tool だけ。2026-12-13 まで prompt 型を置いていたが、直近90日のコンパクション181回に対して実行記録は0件だった。command 型は終了コード0のときの標準出力が要約への指示になる（上限10,000字。終了コード2はコンパクションを止める）。`/compact` を実行し、デバッグログの `PreCompact:manual … completed with status 0` と、要約に指示の4項目が入ることを確かめた（2026-12-13）
+- 型とイベントの対応、参照するスクリプトの有無は `make test-hooks` が検査する（対応表の出典は公式の hooks リファレンス）
+- 実行時の失敗は `make doctor` が会話ログの `hook_non_blocking_error` から数える。設定を最後に変えてから（最長24時間）に3セッション以上で失敗していれば fail、1〜2セッションなら警告。ログの残る 2026-09-15 から 12-08 までに cmux のフックが約4,000回失敗し続けたのに気づけなかったため（2026-12-13）
 
 # パーミッション
 

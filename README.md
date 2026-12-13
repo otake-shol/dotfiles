@@ -131,7 +131,7 @@ dotfiles/
 graph TB
     subgraph bootstrap["bootstrap.sh（ワンコマンドセットアップ）"]
         B1[Homebrew]
-        B1 --> B2[Brewfile 73パッケージ]
+        B1 --> B2[Brewfile 66パッケージ]
         B2 --> B3[GNU Stow シンボリックリンク]
         B3 --> B4[zshプラグイン（タグ固定）]
         B4 --> B5[macOS設定]
@@ -167,7 +167,7 @@ graph TB
 |-----------|------|-------------|
 | **zsh** | シェル設定（モジュール分割・遅延読み込み・11エイリアス・p10k＋3プラグイン（oh-my-zsh なし）） | `.zshrc`, `.zsh/{core,plugins,lazy,tools}.zsh` |
 | **git** | Git設定（delta・git-secrets 8パターン） | `.gitconfig`, `.gitignore_global`, `.commit-template.txt`, `.editorconfig` |
-| **claude** | Claude Code（3 hookスクリプト・6コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
+| **claude** | Claude Code（4 hookスクリプト・6コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
 | **codex** | Codex CLI（config・AGENTS・hook・MCP） | `.codex/config.toml`, `.codex/AGENTS.md`, `.codex/hooks/` |
 | **design** | OVS図解・チャート・媒体別画像・アプリデザイン・物語型スライド | `.config/otake/visual-system/`, `.local/bin/ovs`, `.agents/design/`, `.agents/skills/{otake-visual,exam-app-design-system,create-story-slides,lt-deck}/` |
 | **bat** | cat代替（シンタックスハイライト・行番号） | `.config/bat/config` |
@@ -191,7 +191,7 @@ make install-design    # ビジュアルシステムをインストール
 make uninstall         # 全パッケージをアンインストール
 make check             # Stowドライラン（競合検出）
 make check-strict      # Stowドライラン（差分・競合で失敗）
-make doctor            # Stow同期・壊れたリンク検出
+make doctor            # Stow同期・壊れたリンク検出・実機とのずれ（フックの失敗/Brewfile/Orca）
 make doctor-plan       # 修復候補を表示（変更なし）
 make lint              # ShellCheck
 make test-bootstrap    # bootstrapのStow競合安全性テスト
@@ -271,6 +271,8 @@ React Native（Expo）の資格試験アプリでは、Codexの
 ## Brewfileの範囲
 
 `Brewfile` は新しいMacを普段使いできる状態に近づけるため、CLIだけでなくGUIアプリも含める。`Core CLI Tools` と `Core GUI Applications` は常用前提、`Optional CLI Tools` と `Optional GUI Applications` は作業内容に応じた追加ツールとして扱う。
+
+書くかどうかは実機に入っているかではなく、新しいMacにも入れたいかで決める。試しに入れただけのアプリや使わなくなったアプリは、実機に残っていても書かない。逆に `Brewfile` に書いたものが実機に入っていなければ `make doctor` が警告する。
 
 OpenAI CodexはHomebrewの `cask "codex"` がCLIを提供する。Codex DesktopはHomebrew caskとは別物のため、`bootstrap.sh` が公式DMGをApple Silicon / Intelに応じて導入する。Remote Controlを使う場合は、固定パスのapp-serverを含む公式standalone版も `~/.codex/packages/standalone/` に導入する。
 

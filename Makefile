@@ -33,7 +33,7 @@ help:
 	@echo "  make check            Stowドライラン"
 	@echo "  make check-strict     Stowドライラン（差分・競合で失敗）"
 	@echo "  make check-conflicts  Stowドライラン（競合のみ失敗、CI向け）"
-	@echo "  make doctor           シンボリックリンク健全性チェック"
+	@echo "  make doctor           Stow同期・壊れたリンク・実機とのずれ（フック/Brewfile/Orca）を検査"
 	@echo "  make doctor-plan      修復候補を表示（変更なし）"
 	@echo "  make bootstrap        完全セットアップ"
 	@echo "  make lint             ShellCheck"
@@ -108,7 +108,7 @@ check-conflicts:
 	done
 
 doctor:
-	@error=0; \
+	@error=0; warn=0; \
 	echo "▶ Stow 同期状態"; \
 	for pkg in $(PACKAGES); do \
 		if [ ! -d "$(STOW_DIR)/$$pkg" ]; then \
@@ -148,10 +148,15 @@ doctor:
 		printf "  \033[32m✓\033[0m %s\n" "$$env_file"; \
 	fi; \
 	echo ""; \
-	if [ $$error -eq 0 ]; then \
-		printf "\033[32m✓ doctor pass\033[0m\n"; \
-	else \
+	drift_rc=0; python3 bin/doctor-drift || drift_rc=$$?; \
+	case $$drift_rc in 0) ;; 2) warn=1 ;; *) error=1 ;; esac; \
+	echo ""; \
+	if [ $$error -ne 0 ]; then \
 		printf "\033[31m✗ doctor fail\033[0m\n"; exit 1; \
+	elif [ $$warn -ne 0 ]; then \
+		printf "\033[33m⚠ doctor pass（実機とのずれに警告あり。上の ⚠ を確認）\033[0m\n"; \
+	else \
+		printf "\033[32m✓ doctor pass\033[0m\n"; \
 	fi
 
 setup-fastlane-env:
@@ -160,7 +165,7 @@ setup-fastlane-env:
 macos-defaults:
 	@bash ./bin/apply-macos-defaults
 
-validate: lint test-validation-gates test-bootstrap test-privacy test-orca test-worktree test-skills docs-check privacy-check readme-check design-check
+validate: lint test-validation-gates test-bootstrap test-privacy test-orca test-worktree test-hooks test-doctor test-skills docs-check privacy-check readme-check design-check
 	@if [ "$${CI:-}" = "true" ]; then \
 	  $(MAKE) check-conflicts; \
 	else \
@@ -387,6 +392,16 @@ test-orca:
 .PHONY: test-worktree
 test-worktree:
 	@python3 -B -m unittest discover -s tests -p 'test_worktree_*.py'
+
+# settings.json のフックが、イベントの対応しない型や存在しないスクリプトを使っていないか
+.PHONY: test-hooks
+test-hooks:
+	@python3 -B -m unittest discover -s tests -p 'test_claude_hooks.py'
+
+# make doctor の「実機とのずれ」検査（bin/doctor-drift）の判定
+.PHONY: test-doctor
+test-doctor:
+	@python3 -B -m unittest discover -s tests -p 'test_doctor_*.py'
 
 # 共有スキルの scripts/*.test.mjs をまとめて実行する（docs/skill-design.md の回帰テスト）
 .PHONY: test-skills

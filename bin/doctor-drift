@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""make doctor の「実機とのずれ」検査。
+
+lint・構文・Stow の検査を通っていても、この Mac で実際には壊れていたり
+リポジトリと食い違っていたりすることがある。その3点を見る。
+
+  フック    Claude Code のフックが失敗していないか（会話ログのエラー記録）
+  Brewfile  書いたものが入っているか（brew bundle check --no-upgrade）
+  Orca      automation が spec と一致しているか（bin/orca-automations plan）
+
+フックは、設定を最後に変えてから（最長24時間）に3つ以上のセッションで失敗して
+いれば fail にする。1〜2セッションの失敗は一時的なものとして警告にとどめる。
+Brewfile と Orca のずれは直し方に判断が要るため警告にとどめる。
+
+終了コード: 0 = 問題なし、1 = fail、2 = 警告のみ
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HOOK_WINDOW_SECONDS = 24 * 60 * 60
+HOOK_FAIL_SESSIONS = 3
+HOOK_ERROR_TYPES = ("hook_non_blocking_error", "hook_error_during_execution")
+DETAIL_LIMIT = 5
+OK, WARN, FAIL, SKIP = "ok", "warn", "fail", "skip"
+MARK = {
+    OK: "\033[32m✓\033[0m",
+    WARN: "\033[33m⚠\033[0m",
+    FAIL: "\033[31m✗\033[0m",
+    SKIP: "-",
+}
+
+
+def parse_timestamp(value):
+    """ISO 8601 の時刻（末尾 Z）を epoch 秒にする。読めなければ None。"""
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def first_line(text, home=None, limit=90):
+    """表示用に、最初の空でない行をホームを ~ に縮めて切り詰める。"""
+    home = str(home or Path.home())
+    for line in str(text).splitlines():
+        line = line.strip()
+        if line:
+            line = line.replace(home, "~")
+            return line if len(line) <= limit else line[:limit - 1] + "…"
+    return ""
+
+
+def hook_errors_in(lines, since, fallback_session=""):
+    """会話ログの行から、since（epoch 秒）以降のフックの失敗を取り出す。"""
+    for line in lines:
+        if not any(kind in line for kind in HOOK_ERROR_TYPES):
+            continue
+        try:
+            record = json.loads(line)
+        except ValueError:
+            continue
+        attachment = record.get("attachment") if isinstance(record, dict) else None
+        if not isinstance(attachment, dict) or attachment.get("type") not in HOOK_ERROR_TYPES:
+            continue
+        stamp = parse_timestamp(record.get("timestamp"))
+        if stamp is None or stamp < since:
+            continue
+        yield {
+            "session": record.get("sessionId") or fallback_session,
+            "event": attachment.get("hookEvent") or "?",
+            "command": attachment.get("command") or "?",
+            "stderr": attachment.get("stderr") or "",
+        }
+
+
+def recent_logs(projects_dir, since):
+    """since 以降に更新された会話ログ（サブエージェントのログを含む）。"""
+    logs = []
+    for path in Path(projects_dir).rglob("*.jsonl"):
+        try:
+            if path.stat().st_mtime >= since:
+                logs.append(path)
+        except OSError:
+            continue
+    return logs
+
+
+def hook_window_start(now, config_paths):
+    """検査の起点。24時間前と、フック設定の最終変更のうち新しいほう。
+
+    設定を直した直後に、直す前の失敗で fail になるのを防ぐ。
+    """
+    changed = []
+    for path in config_paths:
+        try:
+            changed.append(Path(path).stat().st_mtime)
+        except OSError:
+            continue
+    return max([now - HOOK_WINDOW_SECONDS] + changed)
+
+
+def summarize_hooks(errors, since, now, log_count, home=None):
+    """フックの失敗を (判定, 見出し, 詳細行) にまとめる。"""
+    if since <= now - HOOK_WINDOW_SECONDS:
+        span = "直近24時間"
+    else:
+        span = "設定変更（%s）以降" % datetime.fromtimestamp(since).strftime("%m-%d %H:%M")
+    if not errors:
+        return OK, f"フック: {span}の失敗なし（ログ {log_count}件を検査）", []
+    sessions = {error["session"] for error in errors}
+    groups = Counter(
+        (error["event"], first_line(error["command"], home, 50), first_line(error["stderr"], home))
+        for error in errors
+    )
+    details = [
+        f"{count}回 {event}: {command} — {stderr}"
+        for (event, command, stderr), count in groups.most_common(DETAIL_LIMIT)
+    ]
+    head = f"フック: {span}に {len(sessions)}セッションで {len(errors)}回失敗"
+    if len(sessions) >= HOOK_FAIL_SESSIONS:
+        return FAIL, head + "（修復: 下のフックを settings.json か hooks/ で直す）", details
+    return WARN, head + f"（{HOOK_FAIL_SESSIONS}セッション以上で fail）", details
+
+
+def check_hooks(home=None, now=None):
+    """Claude Code のフックが実際に失敗していないかを会話ログで確かめる。"""
+    home = Path(home or Path.home())
+    now = time.time() if now is None else now
+    projects = home / ".claude/projects"
+    if not projects.is_dir():
+        return SKIP, "フック: 会話ログが無いためスキップ", []
+    config = [home / ".claude/settings.json"] + sorted((home / ".claude/hooks").glob("*"))
+    since = hook_window_start(now, config)
+    logs = recent_logs(projects, since)
+    errors = []
+    for path in logs:
+        try:
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                errors.extend(hook_errors_in(handle, since, path.stem))
+        except OSError:
+            continue
+    return summarize_hooks(errors, since, now, len(logs), home)
+
+
+def parse_brew_missing(output):
+    """brew bundle check --verbose の出力から未導入の行を取り出す。"""
+    missing = []
+    for line in output.splitlines():
+        line = line.strip()
+        if line.startswith("→"):
+            missing.append(line.lstrip("→ ").strip())
+        elif "needs to be installed" in line:
+            missing.append(line)
+    return missing
+
+
+def check_brewfile(run=subprocess.run, which=shutil.which, brewfile=None):
+    """Brewfile に書いたものが実機に入っているかを確かめる（更新待ちは見ない）。"""
+    if which("brew") is None:
+        return SKIP, "Brewfile: brew が無いためスキップ", []
+    brewfile = brewfile or ROOT / "Brewfile"
+    env = dict(os.environ, HOMEBREW_NO_AUTO_UPDATE="1", HOMEBREW_NO_ENV_HINTS="1")
+    try:
+        proc = run(["brew", "bundle", "check", "--no-upgrade", "--verbose", f"--file={brewfile}"],
+                   capture_output=True, text=True, timeout=120, env=env, check=False)
+    except (OSError, subprocess.SubprocessError) as err:
+        return SKIP, f"Brewfile: brew bundle check を実行できずスキップ（{type(err).__name__}）", []
+    if proc.returncode == 0:
+        return OK, "Brewfile: 書いたものはすべて導入済み", []
+    missing = parse_brew_missing(proc.stdout + "\n" + proc.stderr)
+    if not missing:
+        reason = first_line(proc.stderr or proc.stdout) or f"終了コード {proc.returncode}"
+        return SKIP, f"Brewfile: 判定できずスキップ（{reason}）", []
+    head = (f"Brewfile: 未導入 {len(missing)}件"
+            "（修復: brew bundle install --file=Brewfile。不要なら Brewfile から外す）")
+    return WARN, head, missing[:DETAIL_LIMIT]
+
+
+def parse_orca_plan(output):
+    """bin/orca-automations plan の出力から差分の件数を数える。"""
+    counts = Counter()
+    for line in output.splitlines():
+        if line.startswith("+ create"):
+            counts["create"] += 1
+        elif line.startswith("~ update"):
+            counts["update"] += 1
+        elif line.startswith("? unmanaged"):
+            counts["unmanaged"] += 1
+    return counts
+
+
+def check_orca(run=subprocess.run, which=shutil.which):
+    """Orca の automation が spec（orca/automations/）と一致しているかを確かめる。"""
+    if which("orca") is None:
+        return SKIP, "Orca automation: orca CLI が無いためスキップ", []
+    try:
+        proc = run([sys.executable, str(ROOT / "bin/orca-automations"), "plan"],
+                   capture_output=True, text=True, timeout=60, check=False)
+    except (OSError, subprocess.SubprocessError) as err:
+        return SKIP, f"Orca automation: plan を実行できずスキップ（{type(err).__name__}）", []
+    if proc.returncode != 0:
+        reason = first_line(proc.stderr.splitlines()[-1] if proc.stderr.strip() else "") or "原因不明"
+        return SKIP, f"Orca automation: plan を実行できずスキップ（{reason}）", []
+    counts = parse_orca_plan(proc.stdout)
+    total = sum(counts.values())
+    if not total:
+        return OK, "Orca automation: spec と一致", []
+    breakdown = "・".join(
+        f"{label} {counts[key]}"
+        for key, label in (("create", "未作成"), ("update", "更新待ち"), ("unmanaged", "未管理"))
+        if counts[key]
+    )
+    return WARN, f"Orca automation: spec との差分 {total}件（{breakdown}。確認: make orca-plan）", []
+
+
+def exit_code(results):
+    """判定の一覧から終了コードを決める。"""
+    levels = {level for level, _, _ in results}
+    if FAIL in levels:
+        return 1
+    return 2 if WARN in levels else 0
+
+
+def render(results):
+    print("▶ 実機とのずれ（フックの継続的な失敗は fail、ほかは警告）")
+    for level, head, details in results:
+        print(f"  {MARK[level]} {head}")
+        for detail in details:
+            print(f"      {detail}")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.parse_args(argv)
+    results = [check_hooks(), check_brewfile(), check_orca()]
+    render(results)
+    return exit_code(results)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

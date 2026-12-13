@@ -54,6 +54,17 @@ if command -v zoxide &>/dev/null && [[ -z "${CLAUDECODE:-}" && -z "${CODEX_SANDB
   unset _zoxide_cache
 fi
 
+# --- rex ---
+# rex CLI の補完（サブコマンド・セッション・ブロックID）。compinit（core.zsh）の後に読む
+if command -v rex &>/dev/null; then
+  _rex_cache="${XDG_CACHE_HOME:-$HOME/.cache}/rex-completion.zsh"
+  if ! _cache_valid "$_rex_cache"; then
+    _cache_update "$_rex_cache" rex completion zsh
+  fi
+  source "$_rex_cache"
+  unset _rex_cache
+fi
+
 
 
 # --- fastlane ---

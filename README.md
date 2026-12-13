@@ -107,7 +107,7 @@ $coreq-production 財務・会計002の既存成果物を確認し、不足す�
 
 ```
 dotfiles/
-├── stow/                  # GNU Stowパッケージ（10個）
+├── stow/                  # GNU Stowパッケージ（11個）
 │   ├── agents/
 │   ├── asdf/
 │   ├── atuin/
@@ -175,6 +175,7 @@ graph TB
 | **asdf** | バージョン管理（プロジェクトの `.tool-versions`・`.nvmrc` を優先。全体の Node・Python は `system`＝Homebrew・OS の版） | `.tool-versions`, `.asdfrc` |
 | **ssh** | SSHのStow除外境界（秘密鍵は管理対象外） | `.stow-local-ignore` |
 | **agents** | Claude Code・Codex 共通のスキル（`~/.agents/skills` に配置） | `.agents/skills/` |
+| **rex** | Rex ターミナル（リサイズモード・セッション復元ルール。GUI 設定は対象外） | `.config/rex/init.lua` |
 
 ## シェル起動パフォーマンス
 

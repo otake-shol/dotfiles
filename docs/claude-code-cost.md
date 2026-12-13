@@ -17,7 +17,7 @@ Claude Code を従量課金で使うときにコストへ効く設定と料金�
 - そのセッションだけ変えるときは `/model` か `/effort` で一覧を開き、Enter の代わりに `s` を押す（v2.1.257 以降）。`claude --model <alias>` で起動しても既定は変わらない。`/effort max` はそのセッションだけに効く
 - 既定の effort は Fable 5.2・Opus 5.5・Sonnet 5.5・Haiku 5.5 が medium、Opus 4.7 が xhigh、ほかのモデルが high。ユーザー設定の最上位の `effortLevel` は Fable 5.2・Opus 5.5・Sonnet 5.5・Haiku 5.5 とそれ以降のモデルでは無視されるため、settings.json に置かない
 - 未対応の effort 値はそのモデルの上限に自動で fallback する（例: Opus 4.6 で xhigh → high）
-- thinking は output トークンとして課金される。コスト優先のセッションは `/effort low〜medium` に落とす
+- thinking は output トークンとして課金される。コスト優先のセッションは effort を low〜medium に落とす（一覧で選んで `s` を押す）
 
 # fast mode
 

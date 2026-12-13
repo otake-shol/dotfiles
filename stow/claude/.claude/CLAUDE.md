@@ -57,12 +57,13 @@
 
 | タスク | モデル | effort |
 |--------|--------|--------|
-| 単純作業・検索・分類・要約 | haiku | 非対応（固定 thinking budget のみ） |
+| 単純作業・検索・分類・要約 | haiku | low〜medium |
 | 標準的なコーディング | sonnet | high〜xhigh |
 | 複雑な設計・長時間エージェント・調査 | opus / fable | xhigh |
 | 最難関のみ | opus / fable | max（常用しない） |
 
-- 切替は `/model <alias>` と `/effort <level>`。**thinking は output トークンとして課金**されるため、コスト優先のセッションは `/effort low〜medium` に落とす
+- 切替は `/model` と `/effort` の一覧で行う。Enter を押すか `/model <alias>`・`/effort <level>` と打つと既定として settings.json に保存され、次のセッションにも残る（dotfiles の差分になる）。そのセッションだけ切り替えるときは一覧で `s` を押す
+- **thinking は output トークンとして課金**されるため、コスト優先のセッションは effort を low〜medium に落とす（一覧で選んで `s` を押す）
 - fast mode・prompt cache の TTL・料金の目安は dotfiles の `docs/claude-code-cost.md` を参照（料金や課金の話題のときだけ読む）
 
 ### 委譲ルーティング（サブエージェントでモデルを使い分ける）

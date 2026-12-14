@@ -42,7 +42,8 @@ max_preview_height = 4
 secrets_filter = true
 
 # 特定のコマンドを記録しない
-history_filter = ["^cd ", "^ls", "^ll", "^la", "^exit$", "^clear$", "^pwd$"]
+# cd・ls・ll・la は記録する。棚卸しで eza のエイリアスと zoxide の cd が使われているかを数えるため（2026-12-14）
+history_filter = ["^exit$", "^clear$", "^pwd$"]
 
 # ========================================
 # キーバインド

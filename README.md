@@ -54,7 +54,7 @@ bash bootstrap.sh -y
 make doctor
 make validate              # リポジトリ整合性（絶対パス・local state・TOML/JSON 等）
 make setup-fastlane-env    # App Store Connect / fastlane を使う場合
-make runtimes-install      # Java/Node/Python/Terraform が必要になった時点で実行
+make runtimes-install      # Java/Node/Python が必要になった時点で実行
 ```
 
 #### 手動（dotfiles外）
@@ -129,7 +129,7 @@ dotfiles/
 graph TB
     subgraph bootstrap["bootstrap.sh（ワンコマンドセットアップ）"]
         B1[Homebrew]
-        B1 --> B2[Brewfile 65パッケージ]
+        B1 --> B2[Brewfile 64パッケージ]
         B2 --> B3[GNU Stow シンボリックリンク]
         B3 --> B4[zshプラグイン（タグ固定）]
         B4 --> B5[macOS設定]
@@ -216,7 +216,7 @@ macOS defaults は `bootstrap.sh` の初回実行時に `~/.dotfiles-macos-defau
 OVSの例は [検証手順](stow/design/.config/otake/visual-system/README.md#検証)を参照。
 成功後に変更や未解決の懸念がなければ同じ検証を繰り返さず、結果とスキップの有無を報告する。
 
-`make runtimes-install` は `stow/asdf/.tool-versions` を読み、未追加の asdf plugin を追加してから固定版を導入する。OVS等の基盤用NodeはBrewfileから自動導入し、プロジェクト用のJava/Node/Python/Terraform固定版は時間とネットワーク依存が大きいため、必要な時だけ`make runtimes-install`で追加する。各プロジェクトで固定した版は、そのフォルダで `asdf install` を実行して入れる（未導入の版は shims がエラーを出す）。`.nvmrc` の「22」のような大まかな指定は、入れてある版のうち最新で解決する（`.zshenv` の `ASDF_NODEJS_LEGACY_FILE_DYNAMIC_STRATEGY=latest_installed`）。その系列が1つも入っていなければ `asdf install nodejs latest:22` のように入れる。Python は 3.13.1 に固定している（未導入の間は macOS 付属の 3.9 が使われる）。導入時に `stow/asdf/.default-python-packages` のパッケージ（PyYAML・pypdf・python-docx など）も自動で入る。
+`make runtimes-install` は `stow/asdf/.tool-versions` を読み、未追加の asdf plugin を追加してから固定版を導入する。OVS等の基盤用NodeはBrewfileから自動導入し、プロジェクト用のJava/Node/Python固定版は時間とネットワーク依存が大きいため、必要な時だけ`make runtimes-install`で追加する。各プロジェクトで固定した版は、そのフォルダで `asdf install` を実行して入れる（未導入の版は shims がエラーを出す）。`.nvmrc` の「22」のような大まかな指定は、入れてある版のうち最新で解決する（`.zshenv` の `ASDF_NODEJS_LEGACY_FILE_DYNAMIC_STRATEGY=latest_installed`）。その系列が1つも入っていなければ `asdf install nodejs latest:22` のように入れる。Python は 3.13.1 に固定している（未導入の間は macOS 付属の 3.9 が使われる）。導入時に `stow/asdf/.default-python-packages` のパッケージ（PyYAML・pypdf・python-docx など）も自動で入る。
 
 ## Otake Visual System
 

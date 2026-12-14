@@ -22,7 +22,7 @@ brew "git-delta"                   # diff表示: side-by-side+シンタックス
 brew "git-lfs"                     # 大きなファイルの管理(.gitconfig の filter.lfs が参照)
 
 # --- ランタイム ---
-brew "asdf"                        # Node/Python/Terraform統一管理(.tool-versions)
+brew "asdf"                        # Java/Node/Python統一管理(.tool-versions)
 brew "node"                        # OVS・Codex MCP等のJavaScript CLI実行基盤
 
 # --- シェル・ターミナル ---
@@ -67,7 +67,6 @@ brew "imagemagick"                 # 画像の変換・合成(magick。アイコ
 # --- メディア・文字起こし ---
 brew "ffmpeg"                      # 音声/動画変換(yt-dlpの依存)
 brew "yt-dlp"                      # YouTube等の動画/字幕/音声ダウンロード
-brew "whisper.cpp"                 # ローカル音声文字起こし(C++高速実装・旧whisper-cpp)
 
 # ========================================
 # Core GUI Applications

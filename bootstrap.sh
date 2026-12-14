@@ -14,13 +14,7 @@
 #   --skip-apps         Brewfile全体をスキップ（最小CLI依存のみ導入）
 #   --skip-gui-apps     --skip-apps の別名
 #   --cli-only          Brewfile から GUI cask を除外して導入
-#   --no-codex-desktop  Codex Desktop DMG のインストールを行わない
-#   --with-codex-desktop Codex Desktop DMG を明示的に導入（-y と併用時の opt-in）
 #   --adopt-conflicts    Stow競合時の既存ファイル取り込みを明示的に許可
-#
-# Codex Desktop の挙動:
-#   対話モード（-y なし）: 確認プロンプト
-#   -y モード         : デフォルトでスキップ、--with-codex-desktop で明示導入
 
 set -euo pipefail
 
@@ -32,8 +26,6 @@ VERBOSE=false
 SKIP_APPS=false
 ASSUME_YES=false
 CLI_ONLY=false
-NO_CODEX_DESKTOP=false
-WITH_CODEX_DESKTOP=false
 ADOPT_CONFLICTS=false
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CURRENT_STEP=""
@@ -112,11 +104,9 @@ while [[ "$#" -gt 0 ]]; do
         -v|--verbose)   VERBOSE=true ;;
         --skip-apps|--skip-gui-apps) SKIP_APPS=true ;;
         --cli-only)     CLI_ONLY=true ;;
-        --no-codex-desktop) NO_CODEX_DESKTOP=true ;;
-        --with-codex-desktop) WITH_CODEX_DESKTOP=true ;;
         --adopt-conflicts) ADOPT_CONFLICTS=true ;;
         -h|--help)
-            sed -n '2,23p' "$0" | sed 's/^# \?//'
+            sed -n '2,17p' "$0" | sed 's/^# \?//'
             exit 0 ;;
         *) echo -e "${RED}不明なオプション: $1${NC}"; exit 1 ;;
     esac
@@ -140,40 +130,6 @@ ask() {
 
 dry_run_msg() {
     echo -e "${CYAN}[DRY RUN] $*${NC}"
-}
-
-install_codex_desktop() {
-    local app_path="/Applications/Codex.app"
-    local arch dmg_url tmp_dir dmg_path mount_point
-
-    if [ -d "$app_path" ]; then
-        echo -e "  ${GREEN}✓${NC} Codex Desktop"
-        return 0
-    fi
-
-    arch="$(uname -m)"
-    case "$arch" in
-        arm64)  dmg_url="https://persistent.oaistatic.com/codex-app-prod/Codex.dmg" ;;
-        x86_64) dmg_url="https://persistent.oaistatic.com/codex-app-prod/Codex-latest-x64.dmg" ;;
-        *)      echo -e "  ${YELLOW}⚠${NC} Codex Desktop 未対応アーキテクチャ: $arch"; return 0 ;;
-    esac
-
-    tmp_dir="$(mktemp -d)"
-    dmg_path="$tmp_dir/Codex.dmg"
-
-    curl -fsSL "$dmg_url" -o "$dmg_path"
-    mount_point="$(hdiutil attach "$dmg_path" -nobrowse | awk -F'\t' '/\/Volumes\// {print $NF; exit}')"
-    if [ -z "$mount_point" ] || [ ! -d "$mount_point/Codex.app" ]; then
-        echo -e "  ${YELLOW}⚠${NC} Codex Desktop DMGのマウントに失敗しました"
-        [ -n "$mount_point" ] && hdiutil detach "$mount_point" >/dev/null 2>&1 || true
-        rm -rf "$tmp_dir"
-        return 1
-    fi
-
-    cp -R "$mount_point/Codex.app" /Applications/
-    hdiutil detach "$mount_point" >/dev/null
-    rm -rf "$tmp_dir"
-    echo -e "  ${GREEN}✓${NC} Codex Desktop"
 }
 
 # Zshプラグイン冪等インストール（タグ指定で再現性確保）
@@ -288,15 +244,6 @@ elif [ -f "$SCRIPT_DIR/Brewfile" ]; then
     if ! brew bundle "${BUNDLE_ARGS[@]}"; then
         echo -e "${YELLOW}⚠ 一部パッケージのインストールに失敗しました${NC}"
         ask "失敗がありますが続行しますか?" || exit 1
-    fi
-    if [ "$NO_CODEX_DESKTOP" = true ] || [ "$CLI_ONLY" = true ]; then
-        :
-    elif [ "$WITH_CODEX_DESKTOP" = true ]; then
-        install_codex_desktop
-    elif [ "$ASSUME_YES" = true ]; then
-        echo -e "${CYAN}Codex Desktop はスキップ（明示導入は --with-codex-desktop）${NC}"
-    elif ask "Codex Desktopをインストールしますか?"; then
-        install_codex_desktop
     fi
 else
     echo -e "${RED}Brewfileが見つかりません${NC}"; exit 1

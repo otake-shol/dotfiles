@@ -59,7 +59,7 @@ run_bootstrap() {
         CODEX_HOME="$TEST_HOME/.codex" \
         PATH="$FAKE_BIN:/usr/bin:/bin" \
         STOW_TEST_LOG="$STOW_TEST_LOG" \
-        /bin/bash "$REPO_DIR/bootstrap.sh" --skip-apps --no-codex-desktop "$@" \
+        /bin/bash "$REPO_DIR/bootstrap.sh" --skip-apps "$@" \
         > "$BOOTSTRAP_LOG" 2>&1
 }
 

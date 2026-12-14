@@ -34,8 +34,6 @@ bash bootstrap.sh -n -v        # ドライラン + 詳細出力
 bash bootstrap.sh --skip-apps  # Brewfile全体をスキップ（stowのみ確保）
 bash bootstrap.sh --skip-gui-apps  # --skip-apps の別名
 bash bootstrap.sh --cli-only   # Brewfile から GUI cask を除外（CLIのみ導入）
-bash bootstrap.sh --no-codex-desktop    # Codex Desktop DMG をインストールしない
-bash bootstrap.sh -y --with-codex-desktop  # -y でも Codex Desktop を明示導入
 bash bootstrap.sh --adopt-conflicts  # Stow競合ファイルの取り込みを明示許可
 ```
 
@@ -275,7 +273,7 @@ React Native（Expo）の資格試験アプリでは、Codexの
 
 書くかどうかは実機に入っているかではなく、新しいMacにも入れたいかで決める。試しに入れただけのアプリや使わなくなったアプリは、実機に残っていても書かない。逆に `Brewfile` に書いたものが実機に入っていなければ `make doctor` が警告する。
 
-OpenAI CodexはHomebrewの `cask "codex"` がCLIを提供する。Codex DesktopはHomebrew caskとは別物のため、`bootstrap.sh` が公式DMGをApple Silicon / Intelに応じて導入する。Remote Controlを使う場合は、固定パスのapp-serverを含む公式standalone版も `~/.codex/packages/standalone/` に導入する。
+OpenAI CodexはHomebrewの `cask "codex"` がCLIを提供する。Codex Desktop は使っていないため導入しない（2026-12-14 に bootstrap から外した）。Remote Controlを使う場合は、固定パスのapp-serverを含む公式standalone版も `~/.codex/packages/standalone/` に導入する。
 
 軽量セットアップにしたい場合は `bash bootstrap.sh --skip-apps` でBrewfile全体の導入を飛ばす。この場合でもStowリンク作成に必要な `stow` だけはHomebrewで確保する。必要なStowリンクだけを入れたい場合は `make install-PKG` を使う。
 

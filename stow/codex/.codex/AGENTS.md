@@ -56,6 +56,7 @@
 - Use `apply_patch` for hand edits.
 - Do not revert user changes unless explicitly asked.
 - When a task changes code, run the narrowest useful verification before finishing.
+- Before creating UI or changing its look or structure, read `~/.agents/design/design-intent.md` and apply its 「生成UIの癖」 and 「完成物の確認」 sections. Skip this for copy-only or logic-only fixes. The project's own design rules take precedence.
 
 ## When Failures Repeat
 

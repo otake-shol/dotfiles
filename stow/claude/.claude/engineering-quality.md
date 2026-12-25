@@ -19,5 +19,7 @@ AI駆動開発の前提: **バグ・回帰は「気をつける」ではなく�
 ## Definition of Done（完了の定義）
 コード変更を「完了」と言う前に **`npm run verify` が緑**。UIに触れたら **`npm run smoke` も**。純粋関数を変えたら対応するテストを追加/更新。
 
+UIを新しく作る・見た目や構成を直す前に `~/.agents/design/design-intent.md` を読み、「生成UIの癖」と「完成物の確認」を当てはめる（文言やロジックだけの修正は対象外）。プロジェクトのデザイン規約があればそちらを優先する。
+
 ## 参照実装
 `catchup-studio`（node:test + ESLint/Prettier + Playwrightスモーク + GitHub Actions + Stop hook）。同じ型を他プロダクトへ展開する雛形。

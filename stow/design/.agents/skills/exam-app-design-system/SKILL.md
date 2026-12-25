@@ -55,6 +55,9 @@ description: Audit, introduce, migrate, or review the shared React Native (Expo)
 - QGuideを消しても情報と操作が成立するようにする。1画面1体を基本とし、
   Reduced Motionでは静止した最終状態を表示する。
 - 外部画像URL、追加トラッキング、個人情報を含む発話を導入しない。
+- 画面を新しく作る・直すときは、作る前に
+  [acceptance-checklist.md](references/acceptance-checklist.md) の「生成UIの癖」を読み、
+  同じ兆候を持ち込まない（後から監査で見つけるより、書く時点で避けるほうが直す量が少ない）。
 - 対象アプリの既存差分を戻さず、移行範囲外のファイルを整形しない。
 
 ## Completion report

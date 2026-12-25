@@ -137,6 +137,8 @@ During slide planning, choose the representation that best supports the claim:
 | UI operation, observed behavior, or an exact documented statement | Real screenshot or artifact | The actual appearance or wording is evidence |
 | A definition, premise, question, instruction, or synthesis | Concise text | The audience can understand it directly; a visual would add no useful relationship or evidence |
 
+When the claim needs a more specific form than a bar, line, or simple flow, such as a gap, a target, a distribution, drop-off, or a handoff between roles, choose it with `visual-forms.md`.
+
 Record a compact visual plan with slide number, representation, purpose, asset source or capture conditions, and status (available / to create / missing). Keep it in the outline or deck README. Inspect existing project assets first. When evidence is missing, finish independent diagrams and copy, then request only the material needed for the claim; do not invent an interface, screenshot, output, or measurement.
 
 For an observed UI change, prefer comparable before/after captures and record the version, operation, and session conditions. A documentation screenshot supports the documented rule, not proof that the user reproduced it. Clearly distinguish real captures, schematic diagrams, and measured results. Do not draw rising performance curves without measured data.

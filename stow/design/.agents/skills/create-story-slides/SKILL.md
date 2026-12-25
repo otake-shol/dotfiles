@@ -42,6 +42,8 @@ production notes. Apply its final review to the rendered deck; preserve the sele
 
 Also read `references/navigation-components.md` when the story spans three or more stable phases, the user requests persistent current-position context, or a reference deck uses a repeated phase navigator. It defines cross-slide components separately from primary layout IDs.
 
+Read `references/visual-forms.md` when a slide needs a chart or diagram and a plain bar, line, table, or layout component does not show its claim directly. It maps claims to forms such as dumbbell, funnel, driver tree, and swimlane, with the conditions that keep each one honest.
+
 Read `references/cover-templates.md` before planning or authoring the cover; it defines the Standard and Event cover templates.
 
 Read `references/presenter-introduction.md` when the presenter introduction gate resolves to full or compact, or when the user asks for a standalone presenter introduction slide. It defines L17, the compact presenter and author lines, presenter data sources, confidentiality scopes, and the outline contract. The gate itself is defined only in this file.

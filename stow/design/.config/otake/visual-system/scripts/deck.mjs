@@ -424,6 +424,7 @@ function analyzeBody(markdown) {
   const listItems = [];
   const headings = [];
   let fence = null;
+  let inStyle = false;
   let codeLines = 0;
   let tableRows = 0;
   let blockquote = false;
@@ -439,6 +440,11 @@ function analyzeBody(markdown) {
       } else {
         codeLines += 1;
       }
+      continue;
+    }
+    // <style> のCSSは画面に出ないため本文に数えない
+    if (inStyle || /^\s*<style\b/i.test(line)) {
+      inStyle = !/<\/style\s*>/i.test(line);
       continue;
     }
     const opening = line.match(/^\s{0,3}(`{3,}|~{3,})/);

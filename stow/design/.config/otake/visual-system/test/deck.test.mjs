@@ -192,6 +192,18 @@ test("明示した提案の割当・目標値と、同居する実績値を区�
   assert.match(sourceIssues("提案: 当番を1日1人決める。実績は20件")[0].message, /20件/);
 });
 
+// 表の列を塗る <style scoped> のCSSが本文の字数に数えられ、slide/dense が誤って出た（2026-12-26）
+test("styleブロックのCSSを本文に数えず、後ろの本文とコード例は数える", () => {
+  const css = `th:nth-child(3),\ntd:nth-child(3) { background: #DCE8F6; }\n\n/* ${"あ".repeat(BODY_CHARS.present)} */`;
+  const styled = parseDeck(deckOf([`# 列を強調した表の例\n\n<style scoped>\n${css}\n</style>\n\n本文です`])).slides[0];
+  assert.equal(styled.bodyText, "本文です");
+  const oneLine = parseDeck(deckOf(["# 一行の例\n\n<style scoped>td { color: red; }</style>\n\n本文です"])).slides[0];
+  assert.equal(oneLine.bodyText, "本文です");
+  const fenced = parseDeck(deckOf(["# コード例\n\n```html\n<style>\ntd {}\n```\n\n本文です"])).slides[0];
+  assert.equal(fenced.codeLines, 2);
+  assert.equal(fenced.bodyText, "本文です");
+});
+
 test("本文の量・alt・色の直書き・手書きSVG・フッターURLを検出する", () => {
   const dense = `# 量が多いスライドの例\n\n${"あ".repeat(BODY_CHARS.present + 1)}\n\n<!-- 話す -->`;
   assert.ok(rulesOf(deckOf([dense])).includes("slide/dense"));

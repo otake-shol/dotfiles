@@ -66,6 +66,36 @@
 | 透過・影・動きで文字や操作状態が判別しづらい | 実際の背景と状態で確認し、必要に応じて不透明な面、ラベル、境界を使う。装飾を外しても状態と操作を識別できるようにする |
 | 自動切替やポップアップが読む・解く・選ぶ作業を遮る | 利用者が開始時点を選べる形を検討。必要な表示でも閉じ方・停止・再開を確認し、複数の要求を同時に重ねない |
 
+## 余白とサイズ
+
+UIを新しく作る・見た目や構成を直すときに適用する。値は対象プロジェクトのトークンや規約を優先する。
+
+### 規約が無いときの選び方
+
+公式の指針を次から1つだけ選び、選んだ指針と理由を制作メモに残す。
+複数を混ぜない（間隔や部品の考え方が違い、画面ごとに揃わなくなるため）。
+全文を読み込まず、今回の画面に関係するページだけを開く。
+
+| 対象 | 指針 | 主な基準 |
+| --- | --- | --- |
+| iPhone・iPad・Macのアプリ | Apple HIG（[レイアウト](https://developer.apple.com/design/human-interface-guidelines/layout)、[アクセシビリティ](https://developer.apple.com/design/human-interface-guidelines/accessibility)） | 操作部品の標準サイズはiOSで44×44pt、macOSで28×28pt。余白の段階は数値で決めていないため、自分で4の倍数などの段階を決める |
+| Androidのアプリ | Android Developers（[グリッドと単位](https://developer.android.com/design/ui/mobile/guides/layout-and-content/grids-and-units)、[アクセシビリティ](https://developer.android.com/design/ui/mobile/guides/foundations/accessibility)） | 配置は8dp、アイコンなど小さい要素は4dpの格子。押せる範囲は48dp以上 |
+| 管理画面、表や入力の多いWeb | IBM Carbon（[余白](https://www.carbondesignsystem.com/building-blocks/foundations/spacing/overview)） | 2・4・8・12・16・24・32・40・48・64・80・96・160pxの段階 |
+
+iOSとAndroidの両方に出すアプリは押せる範囲を大きいほうの48に合わせる。
+上のどれにも当てはまらない個人サイトなどはCarbonの余白の段階だけを借り、見た目は題材に合わせて決める。
+基準は2026-12-25に各公式ページで確認した。Material 3の公式サイト（m3.material.io）は
+JavaScriptが必須で本文を取得できないことがあるため、Googleが公開するAndroid Developersを参照先にする。
+
+### 余白の確認
+
+- **段階**: 間隔は決めた段階の値だけを使う。1か所だけ合わせるための半端な値を足さない。
+- **関係**: 関係の近いもの同士は狭く、別のまとまりとの間は広く空ける。
+  見出しは前のまとまりより自分の中身に近づける。
+- **揃え**: 同じ役割の要素は左端・基準線・高さを揃える。ずらすなら理由を言えるようにする。
+- **広い画面**: Macや横長の画面では、スマートフォンの余白をそのまま使わず、
+  外側の余白と行の長さを見直す。詰まりすぎと間延びの両方を実際の幅で確認する。
+
 ## 生成UIの癖
 
 UIを新しく作る・直す前と監査で適用する。図解やスライドの帯・ラベルには適用しない。

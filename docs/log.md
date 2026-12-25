@@ -1,5 +1,9 @@
 # docs の更新履歴
 
+## 2026-12-26
+
+* **Update** software-factory-line.md の設計の理由に、合格を検証したコミットに紐づける規則を足した。合格後や PR 作成後の修正が、検証されないまま合格扱いになるのを防ぐため。
+
 ## 2026-12-14
 
 * **Update** claude-code-settings.md の ask に `git push --no-verify` を足した理由を書いた。push 前の検査を黙って飛ばせないようにするため。

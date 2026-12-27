@@ -46,6 +46,7 @@ rg --files components/ui components/icons components/character __tests__
 | 右端だけが押せる行 | `components/ui` に ListRow があれば使い、無ければ行全体を `Pressable` で包む |
 | 参考画面の確認 | 取り入れた点はプロフィールに残す。プロフィールが無いアプリの監査では「記録なし」と報告する |
 | 面や線の色の文字 | 解説の見出しは本文の色（`text-ink`）か文字用の色（`brandInk` などの `*Ink`）のどちらでもよい。どちらも淡い面（`*Wash`）と `surface` の上で4.5以上をテストで守る。ダークは面や線の色のままで足りることが多いので、計算して足りなければ分ける。`*Ink` が無いアプリでは本文の色を使うか `theme.tokens.js` に足す。足す値は候補を並べて利用者に選んでもらう（色は見た目の判断のため） |
+| 目印の絵文字 | `components/icons/` のアイコンに替える。合うものが無ければ文字だけにする。目標達成や合格のお祝いの絵文字は残してよい |
 | スケルトン | 2026-12-25 時点でどのアプリも使っていない。導入するときに適用する |
 
 代表的な探索:
@@ -55,9 +56,10 @@ rg -n 'borderLeftWidth|border-l-[0-9]' app components
 rg -n '<Modal' app components
 rg -n -i 'badge|rounded-full|rounded-pill' app components
 rg -n 'text-(brand|accent|positive|caution|highlight)([" ]|$)' app components
+rg -nP '[\x{1F300}-\x{1FAFF}]' app components
 ```
 
-検索で分かるのは左線・モーダル・バッジ・色付きの文字の所在だけで、癖かどうかは画面を見て判断する。
+検索で分かるのは左線・モーダル・バッジ・色付きの文字・絵文字の所在だけで、癖かどうかは画面を見て判断する。
 残りの項目は代表画面の目視で確認する。件数だけを見て一括で置き換えない。
 コントラスト比は目視ではなく `theme.tokens.js` の値から計算する。文字の大きさと背景は行ごとに確かめる。
 ここでの小さい文字は18pt未満（太字は14pt未満）を指す。本文サイズの下限の決まりとは別の基準として扱う。

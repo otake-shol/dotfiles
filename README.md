@@ -105,7 +105,7 @@ $coreq-production 財務・会計002の既存成果物を確認し、不足す�
 
 ```
 dotfiles/
-├── stow/                  # GNU Stowパッケージ（11個）
+├── stow/                  # GNU Stowパッケージ（12個）
 │   ├── agents/
 │   ├── asdf/
 │   ├── atuin/
@@ -114,6 +114,8 @@ dotfiles/
 │   ├── codex/
 │   ├── design/
 │   ├── git/
+│   ├── orca/
+│   ├── rex/
 │   ├── ssh/
 │   └── zsh/
 ├── orca/automations/      # Orca Automationsの定義（local/は個人用・Git管理外）
@@ -135,7 +137,7 @@ graph TB
         B4 --> B5[macOS設定]
     end
 
-    subgraph stow["stow/ — 10パッケージ"]
+    subgraph stow["stow/ — 12パッケージ"]
         S1[zsh]
         S2[git]
         S3[claude]
@@ -146,6 +148,8 @@ graph TB
         S8[ssh]
         S9[design]
         S10[agents]
+        S11[rex]
+        S12[orca]
     end
 
     subgraph shell["zshモジュール読み込み順"]
@@ -174,6 +178,7 @@ graph TB
 | **ssh** | SSHのStow除外境界（秘密鍵は管理対象外） | `.stow-local-ignore` |
 | **agents** | Claude Code・Codex 共通のスキル（`~/.agents/skills` に配置） | `.agents/skills/` |
 | **rex** | Rex ターミナル（リサイズモード・セッション復元ルール。GUI 設定は対象外） | `.config/rex/init.lua` |
+| **orca** | Orca の設定のうち端末に依存しないもの（外観・ターミナル・タブ・エージェントの既定） | `.orca/settings.json` |
 
 ## シェル起動パフォーマンス
 
@@ -289,6 +294,15 @@ orca status --json
 ```
 
 新PCではOrcaにリポジトリを登録し、利用するAIエージェントを設定する。リポジトリ登録、worktree、セッションなどの端末固有状態はOrca側で管理する。CLIの操作方法は `orca skills get orca-cli` でインストール済みバージョンのガイドを確認する。
+
+#### Orcaの設定ファイル
+
+`stow/orca/.orca/settings.json` を `~/.orca/settings.json` にリンクする。書かれていない項目はOrcaの既定値になる。使える名前と値は[公式の一覧](https://github.com/stablyai/orca/blob/main/docs/site/content/docs/settings.mdx#settingsjson-names)を参照。`make validate` がJSONとして検査するため、コメントは書かない。
+
+- この機能は段階的に公開されている。Orcaの Settings → General の一番下に `settings.json` が表示されるまで、ファイルは読み込まれず、画面での変更もファイルに入らない。有効になった時点でファイルの値が画面の設定より優先されるため、それまでに画面で変えた項目はファイルにも書く。
+- 有効になった後は、画面での変更がリンク先のこのファイルに書き込まれ、dotfilesの差分になる。
+- アカウント、秘密情報、フォルダー、コマンド、環境変数、権限、実験的機能は対象外で、端末ごとに設定する。
+- `~/Library/Application Support/orca/` は端末の状態や認証情報を含むため管理しない。
 
 #### Orca Automationsのコード管理
 

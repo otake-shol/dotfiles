@@ -271,6 +271,11 @@ if ! command -v stow &>/dev/null; then
     fi
 fi
 
+# ~/.orca が無いとStowがディレクトリごとリンクし、Orcaの実行時データがリポジトリに入るため先に作る
+if [ "$DRY_RUN" != true ]; then
+    mkdir -p "$HOME/.orca"
+fi
+
 read -r -a STOW_PACKAGES <<< "$(make -C "$SCRIPT_DIR" -s packages)"
 for pkg in "${STOW_PACKAGES[@]}"; do
     if [ ! -d "$SCRIPT_DIR/stow/$pkg" ]; then

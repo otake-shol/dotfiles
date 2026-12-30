@@ -1,0 +1,12 @@
+{
+  "sidebar.showArtifacts": true,
+  "terminal.fontFamily": "JetBrainsMono Nerd Font",
+  "terminal.fontWeight": 500,
+  "terminal.backgroundOpacity": 0.8,
+  "terminal.paddingX": 16,
+  "terminal.paddingY": 16,
+  "terminal.hideMouseWhileTyping": true,
+  "tab.autoName": true,
+  "agents.defaultAgent": "codex",
+  "agents.openAs": "chat"
+}

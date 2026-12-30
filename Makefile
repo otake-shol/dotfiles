@@ -11,7 +11,7 @@ STOW_COMMON_FLAGS := -v --target=$(HOME) --dir=$(STOW_DIR) $(STOW_IGNORE_FLAGS)
 STOW_INSTALL_FLAGS := $(STOW_COMMON_FLAGS) --restow
 STOW_DELETE_FLAGS := $(STOW_COMMON_FLAGS)
 STOW_SIMULATE_FLAGS := --target=$(HOME) --dir=$(STOW_DIR) $(STOW_IGNORE_FLAGS)
-PACKAGES := zsh git bat atuin claude codex asdf ssh design agents rex
+PACKAGES := zsh git bat atuin claude codex asdf ssh design agents rex orca
 TOOL_VERSIONS := stow/asdf/.tool-versions
 VISUAL_SYSTEM_DIR := stow/design/.config/otake/visual-system
 DESIGN_TESTS ?= $(VISUAL_SYSTEM_DIR)/test/*.test.mjs
@@ -70,7 +70,9 @@ install: $(addprefix install-,$(PACKAGES))
 uninstall: $(addprefix uninstall-,$(PACKAGES))
 	@echo "✓ 全パッケージをアンインストールしました"
 
+# ~/.orca が無いとStowがディレクトリごとリンクし、Orcaの実行時データがリポジトリに入るため先に作る
 install-%:
+	@if [ "$*" = orca ]; then mkdir -p "$(HOME)/.orca"; fi
 	@if [ -d "$(STOW_DIR)/$*" ]; then \
 		$(STOW) $(STOW_INSTALL_FLAGS) $*; \
 	else \

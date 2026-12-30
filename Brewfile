@@ -9,6 +9,7 @@
 # ========================================
 
 tap "stablyai/orca"               # Orca公式Homebrew tap
+tap "steipete/tap"                  # remindctl(Appleリマインダー操作CLI)
 tap "xcodesorg/made"              # xcodes(Xcodeのバージョン管理CLI)
 
 # ========================================
@@ -43,6 +44,7 @@ brew "fastlane"                    # iOS/Android リリース自動化(App Store
 brew "mas"                         # Mac App Store CLI(LINE等のApp Store製アプリ導入)
 brew "uv"                          # Python のパッケージ・環境管理(エージェントのスキルが uv pip を使う)
 brew "cliclick"                    # マウス・キーボード操作のCLI(エージェントのGUI操作)
+brew "steipete/tap/remindctl"       # Appleリマインダー操作CLI(エージェントからのタスク読み書き)
 
 # --- iOS・モバイル開発 ---
 brew "xcodegen"                    # project.yml から Xcode プロジェクトを生成

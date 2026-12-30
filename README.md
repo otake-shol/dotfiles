@@ -363,6 +363,8 @@ cc                     # 最新セッション続行
 
 `/worktree` の[共通スキル](stow/agents/.agents/skills/source-command-worktree/SKILL.md)には不要候補の読み取り専用診断を含む。`python3 ~/.agents/skills/source-command-worktree/scripts/diagnose.py --parent ~/projects` で親ディレクトリ直下のリポジトリを棚卸しできる。未追跡・ignoredファイルや使用中の兆候は保留し、fetch・削除は行わない。診断テストは `make test-worktree`。
 
+スリープ復帰後の固まりや Mac の重さには [mac-memory-relief](stow/agents/.agents/skills/mac-memory-relief/SKILL.md) を使う。`node ~/.agents/skills/mac-memory-relief/scripts/memory-report.mjs` がスワップ・分類別のメモリ・起動中のシミュレーター・開発サーバー・古い claude セッションを読み取り専用で集計し、止めるのは本人が番号で選んだものだけにする。
+
 自作スキル（Claude Code・Codex 共通）の作り方は[スキル設計規約](docs/skill-design.md)にまとめている。配置、ディレクトリの役割、AIとスクリプトの分担、外部に出る操作の承認、回帰テストと試運転の規約を定める。
 
 日本語の推敲には外部スキル [yomiyasu](https://github.com/nanaism/yomiyasu)（MIT）を v2.5.0 に固定して入れている（`stow/agents/.agents/skills/yomiyasu/`、版は `.skill-lock.json`）。「yomiyasu で読みやすくして」「/yomiyasu」と名前を出したときだけ使い、CLAUDE.md で毎回使う設定と任意のフック（`yomiyasu_hook.py`）は入れていない。SKILL.md が約128KBあり、呼び出すたびに数万トークンを読み込むため。検査の記録は git の最上位の `.yomiyasu/` に作られ、Git管理外にしている。このリポジトリで意味を決めて使う語（正本、台帳）は `.yomiyasu-words/allow.txt` で指摘から外している。

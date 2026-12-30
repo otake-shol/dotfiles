@@ -33,7 +33,7 @@ test('parseSwap: 総量と使用量を読む', () => {
 test('classify: 分類の優先順位', () => {
   assert.equal(classify('next-server (v16.5.1)'), 'devServer');
   // シミュレーターの中で動くプロセスは開発サーバーより先にシミュレーターとして数える
-  assert.equal(classify('/Users/x/Library/Developer/CoreSimulator/Devices/ABC/data/node metro'), 'simulator');
+  assert.equal(classify('/Library/Developer/CoreSimulator/Devices/ABC/data/node metro'), 'simulator');
   assert.equal(classify('/opt/homebrew/bin/watchman --foreground'), 'watchman');
   assert.equal(classify('claude --resume 123'), 'claude');
   assert.equal(classify('/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test'), 'xcode');

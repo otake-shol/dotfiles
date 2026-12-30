@@ -171,7 +171,7 @@ graph TB
 | **git** | Git設定（delta・git-secrets 8パターン） | `.gitconfig`, `.gitignore_global`, `.commit-template.txt`, `.editorconfig` |
 | **claude** | Claude Code（4 hookスクリプト・6コマンド・権限制御） | `.claude/settings.json`, `hooks/`, `commands/` |
 | **codex** | Codex CLI（config・AGENTS・hook・MCP） | `.codex/config.toml`, `.codex/AGENTS.md`, `.codex/hooks/` |
-| **design** | OVS図解・チャート・媒体別画像・アプリデザイン・物語型スライド | `.config/otake/visual-system/`, `.local/bin/ovs`, `.agents/design/`, `.agents/skills/{otake-visual,exam-app-design-system,create-story-slides,lt-deck}/` |
+| **design** | OVS図解・チャート・媒体別画像・アプリデザイン・物語型スライド | `.config/otake/visual-system/`, `.local/bin/ovs`, `.agents/design/`, `.agents/skills/{otake-visual,exam-app-design-system,create-story-slides,lt-deck,logo-ideation}/` |
 | **bat** | cat代替（シンタックスハイライト・行番号） | `.config/bat/config` |
 | **atuin** | SQLite履歴検索（ファジー・シークレットフィルタ） | `.config/atuin/config.toml` |
 | **asdf** | バージョン管理（プロジェクトの `.tool-versions`・`.nvmrc` を優先。全体の Node・Python は `system`＝Homebrew・OS の版） | `.tool-versions`, `.asdfrc` |
@@ -257,6 +257,8 @@ Claudeは`/create-story-slides`または`/slides`、Codexは`$create-story-slide
 LTを素早く作るときは`lt-deck`（Claude `/lt-deck`、Codex `$lt-deck`）が段取りを持つ。材料集め→`scripts/new-lt.sh`で雛形→`create-story-slides`で作成→検査→共有用PDFの順に進め、自己紹介は非公開の`self-intro.md`から差し込む。
 新規資料はStandardテーマとPDFを既定にし、既存OVS資料はテーマ・形式・素材を維持する。
 媒体共通の原則は[デザインレビュー](stow/design/.agents/design/design-intent.md)で管理し、各スキルから参照する。
+
+ロゴを考えるときは`logo-ideation`（Claude `/logo-ideation`、Codex `$logo-ideation`）を使う。意味を1文に決める→発想の違う案を広げる→使う場所で選ぶ→SVGに描き起こす、の順に進める。見た目の型は持たず、過去のロゴと似た案を外す。
 
 ```bash
 ~/.agents/skills/create-story-slides/scripts/build.sh slide.md out/   # 描画検査→PDF→発表メモ

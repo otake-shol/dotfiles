@@ -104,6 +104,8 @@ cask "claude"                      # Claudeデスクトップアプリ(公式チ
 cask "chatgpt"                     # ChatGPTデスクトップアプリ
 cask "claude-code@latest"          # Claude Code CLI(公式cask・claudeバイナリ・即時最新)
 cask "codex"                       # OpenAI Codex CLI(codex-debate スキルが codex exec を使う)
+cask "antigravity-cli"             # Google Antigravity CLI(agy・Gemini CLIの後継・Orcaから使う)
+cask "muse-code"                   # Meta Muse Code CLI(muse・Orcaから使う)
 cask "grok-bot"                    # Grok Botデスクトップアプリ(AIエージェント)
 cask "vercel"                      # Vercel CLI(デプロイ・ログ確認。旧 formula vercel-cli)
 # cask "muse"                      # Meta Muse: 署名付きURLのためHomebrewで無効化中(2026-10-01)

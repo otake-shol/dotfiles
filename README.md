@@ -1,6 +1,7 @@
 # dotfiles
 
 [![CI](https://github.com/otake-shol/dotfiles/actions/workflows/ci.yml/badge.svg)](https://github.com/otake-shol/dotfiles/actions/workflows/ci.yml)
+[![Bootstrap](https://github.com/otake-shol/dotfiles/actions/workflows/bootstrap.yml/badge.svg)](https://github.com/otake-shol/dotfiles/actions/workflows/bootstrap.yml)
 [![Brewfile](https://github.com/otake-shol/dotfiles/actions/workflows/brewfile.yml/badge.svg)](https://github.com/otake-shol/dotfiles/actions/workflows/brewfile.yml)
 
 Orcaを主要エディタ・IDEとするmacOS向けの個人開発環境設定ファイル。GNU Stowによるモジュール管理とワンコマンドセットアップに対応。

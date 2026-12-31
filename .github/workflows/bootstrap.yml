@@ -1,0 +1,47 @@
+name: Bootstrap
+
+# macOS の runner は不足で始まらないことがあるため、毎回動かす CI から分け、
+# 初期セットアップに関わる変更と週1回だけ動かす。全体の検証は ci.yml が毎回行う。
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - bootstrap.sh
+      - Makefile
+      - Brewfile
+      - 'bin/**'
+      - 'templates/**'
+      - .github/workflows/bootstrap.yml
+  pull_request:
+    branches: [master, main]
+    paths:
+      - bootstrap.sh
+      - Makefile
+      - Brewfile
+      - 'bin/**'
+      - 'templates/**'
+      - .github/workflows/bootstrap.yml
+  schedule:
+    - cron: '17 20 * * 0'  # 毎週日曜 20:17 UTC（日本時間の月曜05:17）
+  workflow_dispatch:
+
+jobs:
+  bootstrap:
+    name: Bootstrap dry-run
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bootstrap dry-run
+        run: bash bootstrap.sh --dry-run --yes
+
+      - name: Bootstrap dry-run with empty HOME
+        run: |
+          FAKE_HOME="$(mktemp -d)"
+          HOME="$FAKE_HOME" bash bootstrap.sh --dry-run --yes
+
+      - name: Stow install (dry-run)
+        run: |
+          brew install stow
+          STOW_TEST_HOME="$(mktemp -d)"
+          make check-conflicts HOME="$STOW_TEST_HOME"

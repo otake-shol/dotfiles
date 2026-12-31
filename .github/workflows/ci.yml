@@ -44,23 +44,3 @@ jobs:
 
       - name: Validate (TOML/JSON/absolute-path/local-state)
         run: make validate
-
-  bootstrap:
-    name: Bootstrap dry-run
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Bootstrap dry-run
-        run: bash bootstrap.sh --dry-run --yes
-
-      - name: Bootstrap dry-run with empty HOME
-        run: |
-          FAKE_HOME="$(mktemp -d)"
-          HOME="$FAKE_HOME" bash bootstrap.sh --dry-run --yes
-
-      - name: Stow install (dry-run)
-        run: |
-          brew install stow
-          STOW_TEST_HOME="$(mktemp -d)"
-          make check-conflicts HOME="$STOW_TEST_HOME"

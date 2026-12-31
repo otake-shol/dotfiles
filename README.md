@@ -91,16 +91,6 @@ Claudeの個人設定は `~/.config/dotfiles-local/claude/` に保存する（`X
 WBSのID・親子・先行関係・日付・稼働日数はAIに数えさせず、`project-planning/scripts/check-wbs.mjs` で検査する（SheetsのCSV書き出しかseed JSONを入力。テストは `make test-skills`）。
 [meeting-intake](stow/agents/.agents/skills/meeting-intake/SKILL.md)で打ち合わせのメモや文字起こしから決定事項・宿題・論点・リスクの候補を拾い、本人が番号で選んだものだけを案件の記録ファイルに書く。IDの採番と検査は `meeting-intake/scripts/record-ids.mjs` が行う。
 
-## コアQのセット制作
-
-[coreq-production](stow/agents/.agents/skills/coreq-production/SKILL.md)で科目・問題番号から既存動画と不足する媒体を調べ、1セットずつ制作を再開する。`make install-agents`で配置する。基礎編の再利用、Sol制作→Astraレビュー、Shorts・TikTok共用動画、X文章＋図解、公開準備の手順をまとめている。実際の投稿は別操作として扱う。
-
-```text
-$coreq-production 財務・会計002の既存成果物を確認し、不足する媒体の制作から再開して
-```
-
-読み取り専用の`inspect-set.mjs`は台本・生成ジョブの版と素材の存在を確認する。原典の正確性や本人の試聴完了を自動判定しない。使い方と再開時の記録項目はスキル本文を参照。
-
 ## ディレクトリ構造
 
 ```

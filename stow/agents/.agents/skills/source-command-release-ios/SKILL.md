@@ -24,7 +24,17 @@ Expo + EAS + fastlaneを中心に、対象リポジトリの構成に合わせ�
 
 ## バージョンと提出素材
 
-1. 公開済みversion、今回のversion、buildNumberを区別する。未公開versionのビルド差し替えでは同じversionで新しいbuildNumberを使える。公開済みversionの更新は新しいversionが必要。EAS管理ならbuildNumberを手で重複採番しない。[Appleのビルド識別](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)
+1. ビルドの前に、App Storeで公開中のversionを次のコマンドで調べ、今回のversionと照合する。`app.json` やチェックリストの「未公開」という記述を根拠にしない（公開済みのversionのままビルドし、送信時のエラーで作り直した例があるため）。
+
+   ```bash
+   curl -s "https://itunes.apple.com/lookup?id=<ascAppId>&country=jp"
+   ```
+
+   - `ascAppId` は `eas.json` の `submit.production.ios.ascAppId` を使う。`country` は配信している地域に合わせる。
+   - `results[0].version` と同じか、それより古ければ、versionを上げてからビルドする。
+   - `resultCount` が0なら、その地域で公開中のアプリが見つからないだけなので、ASCで状態を確かめる。審査中・公開待ちのversionもこのAPIには出ない。
+
+   公開済みversion、今回のversion、buildNumberを区別する。未公開versionのビルド差し替えでは同じversionで新しいbuildNumberを使える。公開済みversionの更新は新しいversionが必要。EAS管理ならbuildNumberを手で重複採番しない。[Appleのビルド識別](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)
 2. 差分に基づいてリリースノートと審査メモを整える。未実装の機能や未確認の購入導線を記載しない。
 3. メタデータ生成は `package.json` に定義がある場合だけそのコマンドを使う。スクリプトを直接使う場合も先に実装を読む。生成元と生成物を揃える。
 4. UI変更がある画面を対象端末で撮影し、素材設定が参照する配置と実寸を検証する。特定アプリの `raw/v2` や過去の画面サイズを固定手順にしない。
@@ -34,21 +44,22 @@ Expo + EAS + fastlaneを中心に、対象リポジトリの構成に合わせ�
 
 必要なテストとプロジェクトの検証を通してから、依頼されたprofileでビルドする。既存のビルドを使える場合はコミット・version・profile・SDKを照合する。
 
-```bash
-npx eas build --platform ios --profile production
-```
-
-上記はnpmプロジェクトの例。profile名と実行方法を実際の構成に合わせる。Expo Doctorのパッチ差分だけで検証済み依存を一括更新しない。差分内容と実機確認を記録し、メジャー・マイナー不整合や別の失敗は原因を判断する。
-
-EAS無料枠を使い切った場合はXcode・fastlane・空き容量を確認してローカルへ切り替える。課金や枠のリセット待ちを第一案にしない。
+iOSのビルドは毎回ローカルで行う。EASのクラウドビルドは、利用者が指定したときだけ使う（2026-11-29の本人の指定）。先にXcode・fastlane・空き容量を確認する。
 
 ```bash
-npx eas build --platform ios --profile production --local \
+npx eas-cli build --platform ios --profile production --local \
   --non-interactive --output ./build-vX.Y.Z.ipa
-npx eas submit --platform ios --profile production --path ./build-vX.Y.Z.ipa
 ```
 
-`X.Y.Z` は確認したversionに置換する。Submitはアップロードが依頼範囲に含まれる場合だけ実行する。ローカルでも既存のリモート署名設定を利用できる。ローカルXcodeがSDK要件を満たすことを確認する。処理完了後にTestFlightで対象ビルドを確認し、起動・主要操作・購入/復元など変更に関係する実機テストを行う。
+上記はnpmプロジェクトの例。`X.Y.Z` は確認したversionに置換し、profile名と実行方法を実際の構成に合わせる。ローカルビルドでも既存のリモート署名設定を利用できる。ローカルXcodeがSDK要件を満たすことを確認する。ローカルで作れない場合は原因を報告し、確認なしにクラウドへ切り替えない。Expo Doctorのパッチ差分だけで検証済み依存を一括更新しない。差分内容と実機確認を記録し、メジャー・マイナー不整合や別の失敗は原因を判断する。
+
+できたipaは `xcrun altool` で上げる。アップロードが依頼範囲に含まれる場合だけ実行する。
+
+```bash
+xcrun altool --upload-app -f ./build-vX.Y.Z.ipa --api-key <key_id> --api-issuer <issuer_id>
+```
+
+認証は既存のApp Store Connect APIキーの設定を使う。引数は `xcrun altool --help` で確かめ、鍵の中身は開かない。ipaの取得に `eas build:view` やbuildUrlを使わない（クラウドビルド用のため）。処理完了後にTestFlightで対象ビルドを確認し、起動・主要操作・購入/復元など変更に関係する実機テストを行う。
 
 ## 同期・審査提出・結果確認
 

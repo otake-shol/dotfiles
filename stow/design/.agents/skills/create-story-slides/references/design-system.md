@@ -212,6 +212,8 @@ Use a mark when it lets the audience recognize an item before reading its label.
 ## QA
 
 - Check intentional title wrapping, body overflow, object overlap, page-number consistency, and source legibility.
+- Compare slides of the same layout with each other: titles sit at the same position, and chart axis and data labels share one color, font, and size.
+- Keep each figure on the same line as its unit and its other digits; `ovs deck verify` warns with `render/split-number` when they wrap apart.
 - Inspect every slide at full size after rendering, using the images that `scripts/build.sh` writes.
 - Confirm that the visual hierarchy is obvious at a glance: section, claim, evidence, implication.
 - Confirm that orange always has a meaning.

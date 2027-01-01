@@ -1,0 +1,284 @@
+#!/bin/bash
+# setup-cloud-claude - Claude Code のクラウド環境へ公開分のユーザー設定を展開する
+#
+# クラウドのセッションには手元の ~/.claude が引き継がれない。クラウド環境の
+# Setup script（templates/claude-cloud-launcher.sh）からこのスクリプトを呼び、
+# このリポジトリで Git 管理している指示・エージェント・コマンド・スキルを
+# ~/.claude へ置く。背景と手順は docs/claude-code-cloud-setup.md を参照。
+#
+# Usage:
+#   bin/setup-cloud-claude                   # チェックアウトから $HOME へコピー（macOS では拒否）
+#   bin/setup-cloud-claude --from-raw        # 一覧に従って GitHub の raw から取得（クラウド用）
+#   bin/setup-cloud-claude --target <dir>    # <dir> をホームとみなして展開
+#   bin/setup-cloud-claude --manifest        # 展開する一覧（取得元<TAB>配置先）を出力
+#   bin/setup-cloud-claude -n                # 書き込まず対象だけ表示
+#
+# 展開しないもの:
+#   - settings.json と hooks（Mac の通知や権限設定が前提）
+#   - Git 管理外のファイル（個人用の指示とスキル。公開していない内容を持ち込まない）
+#   - Mac 専用のスキルとコマンド（SKIP_SKILLS / SKIP_COMMANDS）
+#
+# --from-raw を使う理由: クラウドでは、セッションに付けていないリポジトリの clone や
+# アーカイブ取得が GitHub プロキシに拒否されうる。raw.githubusercontent.com は既定で
+# 許可されているため、コミット済みの一覧（templates/claude-cloud-manifest.tsv）を見て
+# 1ファイルずつ取得する。--from-raw は git もチェックアウトも使わない。
+
+set -euo pipefail
+
+RAW_BASE_DEFAULT="https://raw.githubusercontent.com/otake-shol/dotfiles/master"
+MANIFEST_PATH="templates/claude-cloud-manifest.tsv"
+CLAUDE_SRC="stow/claude/.claude"
+DESIGN_SRC="stow/design/.agents/design"
+INSTRUCTION_FILES="CLAUDE.md environment.md engineering-quality.md"
+SKIP_SKILLS="mac-memory-relief"
+SKIP_COMMANDS="release-ios"
+
+REPO_DIR=""
+TARGET=""
+TARGET_GIVEN=false
+DRY_RUN=false
+MODE="checkout"
+RAW_BASE="$RAW_BASE_DEFAULT"
+WORK_DIR=""
+
+usage() {
+    sed -n '2,24p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+}
+
+die() {
+    echo "✗ $*" >&2
+    exit 1
+}
+
+cleanup() {
+    if [ -n "$WORK_DIR" ] && [ -d "$WORK_DIR" ]; then
+        rm -r -- "$WORK_DIR"
+    fi
+}
+trap cleanup EXIT
+
+# 所有者が違うチェックアウト（root で実行するコンテナなど）でも読めるようにする
+repo_git() {
+    git -c "safe.directory=$REPO_DIR" -C "$REPO_DIR" "$@"
+}
+
+contains_word() {
+    local needle="$1" word
+    shift
+    for word in "$@"; do
+        [ "$word" = "$needle" ] && return 0
+    done
+    return 1
+}
+
+has_tracked_files() {
+    [ -n "$(repo_git ls-files -- "$1" | head -n 1)" ]
+}
+
+# Git 管理下のファイルを「取得元<TAB>配置先」で出力する
+emit_tracked_tree() {
+    local src_rel="$1" dst_rel="$2" file
+    while IFS= read -r -d '' file; do
+        printf '%s\t%s\n' "$file" "$dst_rel/${file#"$src_rel"/}"
+    done < <(repo_git ls-files -z -- "$src_rel")
+}
+
+# ~/.claude/skills の各項目の実体を探す。リポジトリ内ではリンクで持つものがあり、
+# リンク先（~/.agents/skills/<name>）は stow/<pkg>/.agents/skills/<name> にある。
+skill_source() {
+    local name="$1" pkg rel
+    if has_tracked_files "$CLAUDE_SRC/skills/$name/SKILL.md"; then
+        echo "$CLAUDE_SRC/skills/$name"
+        return 0
+    fi
+    for pkg in "$REPO_DIR"/stow/*/; do
+        rel="stow/$(basename "$pkg")/.agents/skills/$name"
+        if has_tracked_files "$rel/SKILL.md"; then
+            echo "$rel"
+            return 0
+        fi
+    done
+    return 1
+}
+
+emit_skills() {
+    local path rest name src seen=""
+    while IFS= read -r -d '' path; do
+        rest="${path#"$CLAUDE_SRC"/skills/}"
+        name="${rest%%/*}"
+        # shellcheck disable=SC2086
+        contains_word "$name" $seen && continue
+        seen="$seen $name"
+        # shellcheck disable=SC2086
+        contains_word "$name" $SKIP_SKILLS && continue
+        # 実体がこのリポジトリに無いスキル（外部ツールが入れるもの）は展開しない
+        src="$(skill_source "$name")" || continue
+        emit_tracked_tree "$src" ".claude/skills/$name"
+    done < <(repo_git ls-files -z -- "$CLAUDE_SRC/skills")
+}
+
+emit_commands() {
+    local path name
+    while IFS= read -r -d '' path; do
+        name="$(basename "$path" .md)"
+        # shellcheck disable=SC2086
+        contains_word "$name" $SKIP_COMMANDS && continue
+        printf '%s\t%s\n' "$path" ".claude/commands/$name.md"
+    done < <(repo_git ls-files -z -- "$CLAUDE_SRC/commands")
+}
+
+build_manifest() {
+    local file
+    for file in $INSTRUCTION_FILES; do
+        printf '%s\t%s\n' "$CLAUDE_SRC/$file" ".claude/$file"
+    done
+    emit_tracked_tree "$CLAUDE_SRC/agents" ".claude/agents"
+    emit_commands
+    emit_skills
+    emit_tracked_tree "$DESIGN_SRC" ".agents/design"
+}
+
+# 一覧の各行が、URL と配置先にそのまま使える相対パスかを確かめる。
+# 取得した一覧をそのまま信じて $HOME の外へ書かないための検査でもある。
+check_manifest() {
+    local manifest="$1" src dst count=0
+    while IFS=$'\t' read -r src dst; do
+        count=$((count + 1))
+        case "$src$dst" in
+            *[!A-Za-z0-9._/-]*) die "一覧に使えない文字を含むパスがある: $src -> $dst" ;;
+        esac
+        case "/$src/" in
+            */../*|//*) die "一覧の取得元が不正: $src" ;;
+        esac
+        case "/$dst/" in
+            */../*|//*) die "一覧の配置先が不正: $dst" ;;
+        esac
+        case "$src" in
+            stow/*) ;;
+            *) die "一覧の取得元が stow/ の外: $src" ;;
+        esac
+        case "$dst" in
+            .claude/?*|.agents/?*) ;;
+            *) die "一覧の配置先が .claude/ と .agents/ の外: $dst" ;;
+        esac
+    done < "$manifest"
+    [ "$count" -gt 0 ] || die "一覧が空"
+}
+
+copy_from_checkout() {
+    local manifest="$1" src dst
+    while IFS=$'\t' read -r src dst; do
+        [ -e "$REPO_DIR/$src" ] || die "実体が無い: $src"
+        mkdir -p "$(dirname "$TARGET/$dst")"
+        cp -L "$REPO_DIR/$src" "$TARGET/$dst"
+    done < "$manifest"
+}
+
+# 一部だけ届いた状態を展開先に残さないよう、作業用ディレクトリに全部そろえてから置く
+fetch_from_raw() {
+    local manifest="$1" config="$WORK_DIR/curl.conf" stage="$WORK_DIR/stage" src dst
+    : > "$config"
+    while IFS=$'\t' read -r src dst; do
+        printf 'url = "%s/%s"\noutput = "%s/%s"\n' "$RAW_BASE" "$src" "$stage" "$dst" >> "$config"
+    done < "$manifest"
+    curl --fail --silent --show-error --location --retry 2 --create-dirs \
+        --parallel --parallel-max 8 --config "$config" \
+        || die "raw からの取得に失敗した: $RAW_BASE"
+    # curl の終了コードだけに頼らず、全ファイルが届いたかを確かめる
+    while IFS=$'\t' read -r src dst; do
+        [ -s "$stage/$dst" ] || die "取得できていないファイルがある: $src"
+    done < "$manifest"
+    while IFS=$'\t' read -r src dst; do
+        mkdir -p "$(dirname "$TARGET/$dst")"
+        cp "$stage/$dst" "$TARGET/$dst"
+    done < "$manifest"
+}
+
+write_marker() {
+    local manifest="$1" source="$2"
+    {
+        echo "source: $source"
+        echo "copied_at: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        echo "files: $(wc -l < "$manifest" | tr -d ' ')"
+        echo "skills: $(grep -c '/SKILL\.md$' "$manifest" || true)"
+    } > "$TARGET/.claude/.dotfiles-cloud-setup"
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --target)
+            [ $# -ge 2 ] || die "--target にはディレクトリを指定する"
+            TARGET="$2"
+            TARGET_GIVEN=true
+            shift
+            ;;
+        --from-raw) MODE="raw" ;;
+        --raw-base)
+            [ $# -ge 2 ] || die "--raw-base には URL を指定する"
+            RAW_BASE="${2%/}"
+            shift
+            ;;
+        --manifest) MODE="manifest" ;;
+        -n|--dry-run) DRY_RUN=true ;;
+        -h|--help) usage; exit 0 ;;
+        *) die "不明なオプション: $1" ;;
+    esac
+    shift
+done
+
+if [ "$MODE" != "raw" ]; then
+    REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    command -v git >/dev/null 2>&1 || die "git が見つからない"
+    repo_git rev-parse --git-dir >/dev/null 2>&1 || die "Git のチェックアウトではない: $REPO_DIR"
+fi
+
+if [ "$MODE" = "manifest" ]; then
+    build_manifest
+    exit 0
+fi
+
+if [ "$TARGET_GIVEN" = false ]; then
+    if [ "$(uname -s)" = "Darwin" ]; then
+        die "macOS の \$HOME には展開しない（Stow のリンクを壊すため）。Mac では make install を使う"
+    fi
+    TARGET="${HOME:?HOME が未設定}"
+fi
+TARGET="${TARGET%/}"
+
+# Stow で管理しているホームへ上書きすると、リンク越しにリポジトリ側を書き換えてしまう
+if [ -L "$TARGET/.claude" ] || [ -L "$TARGET/.claude/CLAUDE.md" ]; then
+    die "$TARGET/.claude はリンクで管理されている。上書きしない"
+fi
+
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/setup-cloud-claude.XXXXXX")"
+MANIFEST="$WORK_DIR/manifest.tsv"
+if [ "$MODE" = "raw" ]; then
+    command -v curl >/dev/null 2>&1 || die "curl が見つからない"
+    curl --fail --silent --show-error --location --retry 2 \
+        --output "$MANIFEST" "$RAW_BASE/$MANIFEST_PATH" \
+        || die "一覧を取得できない: $RAW_BASE/$MANIFEST_PATH"
+else
+    build_manifest > "$MANIFEST"
+fi
+check_manifest "$MANIFEST"
+FILE_COUNT="$(wc -l < "$MANIFEST" | tr -d ' ')"
+SKILL_COUNT="$(grep -c '/SKILL\.md$' "$MANIFEST" || true)"
+
+if [ "$DRY_RUN" = true ]; then
+    sed 's/^/  /' "$MANIFEST"
+    echo "✓ ドライラン: $FILE_COUNT ファイル（スキル $SKILL_COUNT 個）を $TARGET へ展開する予定"
+    exit 0
+fi
+
+mkdir -p "$TARGET/.claude" 2>/dev/null || die "$TARGET/.claude を作れない（書き込み不可）"
+[ -w "$TARGET/.claude" ] || die "$TARGET/.claude に書き込めない"
+
+if [ "$MODE" = "raw" ]; then
+    fetch_from_raw "$MANIFEST"
+    write_marker "$MANIFEST" "raw ($RAW_BASE)"
+else
+    copy_from_checkout "$MANIFEST"
+    write_marker "$MANIFEST" "checkout ($(repo_git rev-parse --short HEAD 2>/dev/null || echo unknown))"
+fi
+
+echo "✓ $FILE_COUNT ファイル（スキル $SKILL_COUNT 個）を $TARGET へ展開した"

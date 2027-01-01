@@ -38,6 +38,8 @@ help:
 	@echo "  make bootstrap        完全セットアップ"
 	@echo "  make lint             ShellCheck"
 	@echo "  make test-bootstrap   bootstrapのStow競合安全性テスト"
+	@echo "  make test-cloud       クラウド環境へのユーザー設定の展開テスト"
+	@echo "  make cloud-manifest   クラウドへ展開するファイルの一覧を作り直す"
 	@echo "  make test-skills      共有スキルのスクリプトのテスト（node:test）"
 	@echo "  make design-check     ビジュアルシステム生成物・SVG構文チェック"
 	@echo "  make design-test      OVSテストのみ（DESIGN_TESTSで対象を指定可能）"
@@ -168,7 +170,7 @@ setup-fastlane-env:
 macos-defaults:
 	@bash ./bin/apply-macos-defaults
 
-validate: lint test-validation-gates test-bootstrap test-privacy test-orca test-worktree test-hooks test-permissions test-doctor test-instructions test-skills docs-check privacy-check instructions-check readme-check design-check
+validate: lint test-validation-gates test-bootstrap test-cloud test-privacy test-orca test-worktree test-hooks test-permissions test-doctor test-instructions test-skills docs-check privacy-check instructions-check readme-check design-check
 	@if [ "$${CI:-}" = "true" ]; then \
 	  $(MAKE) check-conflicts; \
 	else \
@@ -344,7 +346,8 @@ bootstrap:
 SHELLCHECK_TARGETS := bootstrap.sh \
 	.githooks/pre-push \
 	bin/setup-fastlane-env bin/setup-codex-config bin/apply-macos-defaults \
-	tests/bootstrap-safety.sh tests/validation-gates.sh \
+	bin/setup-cloud-claude templates/claude-cloud-launcher.sh \
+	tests/bootstrap-safety.sh tests/validation-gates.sh tests/cloud-setup.sh \
 	$(wildcard stow/claude/.claude/hooks/*.sh) \
 	$(wildcard stow/codex/.codex/hooks/*.sh) \
 	$(wildcard stow/codex/.codex/bin/*.sh) \
@@ -372,6 +375,17 @@ validate-node-syntax:
 
 test-bootstrap:
 	@bash tests/bootstrap-safety.sh
+
+# クラウド環境へのユーザー設定の展開（bin/setup-cloud-claude とランチャー）
+.PHONY: test-cloud
+test-cloud:
+	@bash tests/cloud-setup.sh
+
+# クラウドへ展開するファイルの一覧を作り直す（スキルやコマンドのファイルを増減したら実行）
+.PHONY: cloud-manifest
+cloud-manifest:
+	@bash bin/setup-cloud-claude --manifest > templates/claude-cloud-manifest.tsv
+	@echo "✓ templates/claude-cloud-manifest.tsv を更新した"
 
 test-validation-gates:
 	@bash tests/validation-gates.sh

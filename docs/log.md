@@ -1,5 +1,9 @@
 # docs の更新履歴
 
+## 2027-01-02
+
+* **Creation** claude-code-cloud-setup.md を追加した。クラウドのセッションに手元の `~/.claude` が引き継がれず、`/factory` や `verifier` を使えなかったため。Setup script から公開 dotfiles を取得して展開する仕組みと、実セッションで未検証の範囲を書いた。
+
 ## 2026-12-26
 
 * **Creation** illustration-sources.md を追加した。無料イラスト素材は取り込まず、必要になったときの探し先と確認事項だけを残すため。

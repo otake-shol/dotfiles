@@ -190,6 +190,8 @@ make doctor            # Stow同期・壊れたリンク検出・実機とのず
 make doctor-plan       # 修復候補を表示（変更なし）
 make lint              # ShellCheck
 make test-bootstrap    # bootstrapのStow競合安全性テスト
+make test-cloud        # クラウド環境へのユーザー設定の展開テスト
+make cloud-manifest    # クラウドへ展開するファイルの一覧を作り直す
 make design-check      # ビジュアルシステム生成物・SVG構文チェック
 make design-test       # OVSテストのみ（DESIGN_TESTSで対象を指定可能）
 make design-mutation   # 検査器の意図的な改変を回帰テストで検出
@@ -361,6 +363,8 @@ cc                     # 最新セッション続行
 自作スキル（Claude Code・Codex 共通）の作り方は[スキル設計規約](docs/skill-design.md)にまとめている。配置、ディレクトリの役割、AIとスクリプトの分担、外部に出る操作の承認、回帰テストと試運転の規約を定める。
 
 日本語の推敲には外部スキル [yomiyasu](https://github.com/nanaism/yomiyasu)（MIT）を v2.5.0 に固定して入れている（`stow/agents/.agents/skills/yomiyasu/`、版は `.skill-lock.json`）。「yomiyasu で読みやすくして」「/yomiyasu」と名前を出したときだけ使い、CLAUDE.md で毎回使う設定と任意のフック（`yomiyasu_hook.py`）は入れていない。SKILL.md が約128KBあり、呼び出すたびに数万トークンを読み込むため。検査の記録は git の最上位の `.yomiyasu/` に作られ、Git管理外にしている。このリポジトリで意味を決めて使う語（正本、台帳）は `.yomiyasu-words/allow.txt` で指摘から外している。
+
+クラウド環境（claude.ai/code）のセッションには手元の `~/.claude` が引き継がれない。環境の Setup script に `templates/claude-cloud-launcher.sh` を登録すると、公開している指示・エージェント・コマンド・スキルが起動前に `~/.claude` へ展開される（`bin/setup-cloud-claude`）。登録手順と未検証の範囲は [docs/claude-code-cloud-setup.md](docs/claude-code-cloud-setup.md)。スキルやコマンドのファイルを増減したら `make cloud-manifest` を実行する。
 
 `docs/` は [OKF（Open Knowledge Format）](https://github.com/GoogleCloudPlatform/open-knowledge-format)のバンドルとして管理する。1概念1ファイルで先頭の frontmatter に `type` を書き、一覧を `docs/index.md`、更新履歴を `docs/log.md` に置く。書き方は [`okf` スキル](stow/agents/.agents/skills/okf/SKILL.md)、検査は `make docs-check`（`make validate` に含まれる）。
 

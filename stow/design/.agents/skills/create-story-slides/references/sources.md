@@ -15,9 +15,9 @@
    制作判断を変えた場合は [evaluation.md](evaluation.md) の実践評価も使う。
 6. `make validate` を通してからコミットする。
 
-## 根拠の一覧（2026-10-02 確認）
+## 根拠の一覧（2027-01-01 確認）
 
-旧OVS指針から移した調査記録。移動時に外部情報を再検証したものではない。
+2026-10-02 に旧OVS指針から移した調査記録を含む。移した行は移動時に外部情報を再検証していない。
 表中のstoryは `story-modes.md`、designは `design-system.md`、marpは `marp-output.md`、
 reviewは `review.md` に対応する。数値や媒体固有の条件は現在の各仕様を優先し、
 この一覧の要約だけで規則を上書きしない。
@@ -39,13 +39,14 @@ reviewは `review.md` に対応する。数値や媒体固有の条件は現在�
 | [FT Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary) | 伝えたい関係（偏差・相関・順位・分布・時間変化・大きさ・部分と全体・空間・流れ）からチャートを選ぶ | design |
 | [W3C「Understanding SC 1.4.3: Contrast (Minimum)」](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)（WCAG 2.2） | 本文4.5:1。大きな文字（18pt、太字14pt）は3:1 | design、`deck-check.mjs` |
 | [Chrome for Developers「Introducing four new international features in CSS」](https://developer.chrome.com/blog/css-i18n-features) | `word-break: auto-phrase` はChrome 119以降、`lang="ja"` が必要 | marp、テーマ |
-| [Marp CLI README](https://github.com/marp-team/marp-cli)（v4.4.0） | `--notes`、`--pdf-notes`、`--pdf-outlines`、段階表示（`*`・`1)`）、発表者ビュー（`p`）、`--pptx-editable` の制約 | marp、review |
+| [Marp CLI README](https://github.com/marp-team/marp-cli)（v4.4.0。2027-01-01 に v4.5.2 で各オプションの存在を確認） | `--notes`、`--pdf-notes`、`--pdf-outlines`、段階表示（`*`・`1)`）、発表者ビュー（`p`）、`--pptx-editable` の制約 | marp、review |
 | [伝わるデザイン](https://tsutawarudesign.com/) | レイアウト、表とグラフ、文字組み、配色、配色のバリアフリー | design |
 | [高橋メソッド](https://ja.wikipedia.org/wiki/%E9%AB%98%E6%A9%8B%E3%83%A1%E3%82%BD%E3%83%83%E3%83%89)（Wikipedia） | 巨大な文字と最小限の言葉だけで進める。LTの選択肢 | story |
 | [Zheng ほか (2025)「PPTAgent」](https://arxiv.org/abs/2501.03936) EMNLP 2025 | 生成したスライドを内容・デザイン・一貫性の3観点で評価する | review |
 | [Chen ほか (2026)「X+Slides」](https://arxiv.org/abs/2606.19256) | 聞き手に必要な情報の網羅と出典に基づく正確さを見た目と分けて評価する | review |
 | [Anthropic「Skill authoring best practices」](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) | 目次となる本体と1階層の参照、コピーして使うチェックリスト、検証と修正の繰り返し、決まった処理はスクリプトへ | 本指針の構成、`ovs deck` |
 | Anthropic pptx スキル・OpenAI Google Slides スキル・Figma Slides スキル（各社のAI向け手順書、2026-10時点） | 代表の数枚を先に作る。修正後の新しい画像で確かめる。同じ構造の反復・何でも枠で囲む表現・飾りの足し算を避ける | design、review |
+| [Anthropic pptx スキル](https://github.com/anthropics/skills/blob/main/skills/pptx/SKILL.md)（2026-11-16 更新版の Visual QA） | 同じ型のスライド同士を比べ、見出しの位置とグラフのラベルの書式をそろえる。数字と単位、数字の桁を別の行に分けない | design、`deck-check.mjs` |
 
 ## 説明文の短縮に関する補強（2026-11-01 確認）
 

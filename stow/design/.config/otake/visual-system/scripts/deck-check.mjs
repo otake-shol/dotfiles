@@ -29,6 +29,12 @@ export const TRACKING_MAX_EM = 0.1;
 /** 1辺だけの境界線とみなす太さの下限（px）と、他の3辺に許す太さの上限（px） */
 export const STRIPE_MIN_PX = 3;
 export const STRIPE_OTHER_MAX_PX = 1;
+/**
+ * 行末の数字の直後の行頭に来ると、数値と単位や桁が行をまたいで分かれたとみなす文字。
+ * Anthropic pptx スキルの目視QA（2026-11 更新）が挙げる「数字と単位が別の行に分かれる」を日本語組版向けに測る。
+ * 和文の単位は文字間で改行できるため、数字との間で折り返しやすい
+ */
+export const SPLIT_NUMBER_NEXT = "0-9０-９.,．，%％件人円日年月時分秒倍個回名社台本枚割万億千百点週歳代位度";
 /** 25%表示の確認用一覧。1枚320×180px（1280×720の25%） */
 const SHEET_COLUMNS = 4;
 const SHEET_SCALE = 0.25;
@@ -42,6 +48,7 @@ export const renderRules = {
   "render/safe-area": { severity: "warn", summary: "余白（安全領域）へはみ出す" },
   "render/title-lines": { severity: "warn", summary: "見出しが3行以上に折り返す" },
   "render/orphan": { severity: "warn", summary: "最終行に1〜2文字だけ残る" },
+  "render/split-number": { severity: "warn", summary: "数値と単位、または数値の桁が行をまたいで分かれる" },
   "render/small-text": { severity: "warn", summary: "投影で読みにくい小さな文字" },
   "render/contrast": { severity: "warn", summary: "文字と背景のコントラスト不足（WCAG AA）" },
   "render/tracking": { severity: "warn", summary: "日本語の字間が広すぎる" },
@@ -281,6 +288,21 @@ async function measureDeck(config) {
         const last = lines.at(-1).text.trim();
         if ([...last.replace(/\s/g, "")].length <= 2) {
           add("render/orphan", `「${snippet(text)}」の最終行が「${last}」だけ`, union(lines.at(-1).rects));
+        }
+      }
+      // 数値の分断。行末が数字で、次の行が重ならずに下へ続き、行頭が数字・桁区切り・単位のとき
+      if (!inCode && !element.querySelector("br")) {
+        const splitNext = new RegExp(`^[${config.splitNumberNext}]`);
+        for (let index = 1; index < lines.length; index += 1) {
+          const before = lines[index - 1];
+          const after = lines[index];
+          const tail = before.text.trimEnd();
+          const head = after.text.trimStart();
+          const bottom = Math.max(...before.rects.map((rect) => rect.bottom));
+          if (/[0-9０-９]$/.test(tail) && splitNext.test(head) && after.top >= bottom - 1) {
+            const number = /[0-9０-９.,．，]+$/.exec(tail)[0];
+            add("render/split-number", `「${snippet(text)}」の「${number}」と「${[...head][0]}」が別の行`, union([...before.rects.slice(-1), after.rects[0]]));
+          }
         }
       }
 
@@ -598,6 +620,7 @@ export async function checkDeck(markdownPath, options = {}) {
       trackingMaxEm: TRACKING_MAX_EM,
       stripeMinPx: STRIPE_MIN_PX,
       stripeOtherMaxPx: STRIPE_OTHER_MAX_PX,
+      splitNumberNext: SPLIT_NUMBER_NEXT,
     };
     const report = await withPage(pathToFileURL(htmlPath).href, { width: 1280, height: 720 }, async (page) => {
       const measured = await page.evaluate(`(${measureDeck.toString()})(${JSON.stringify(config)})`);

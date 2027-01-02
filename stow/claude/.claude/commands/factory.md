@@ -42,6 +42,31 @@ argument-hint: "[Issue番号 | owner/repo#番号]"
 
 ゲートが worktree の外の状態（`$HOME` に配置済みのリンクなど）に依存し、変更と無関係に失敗する場合は、本体チェックアウトで同じ検査が通ることを確かめたうえで、CI と同じ条件で実行する。実行した条件は PR に書く。例: dotfiles の `make validate` は Stow のドライランが本体チェックアウトを前提にするため、worktree では `HOME=<空のディレクトリ> CI=true make validate` で実行する。
 
+## クラウド環境での読み替え
+
+クラウドのセッション（`echo $CLAUDE_CODE_REMOTE` が `true`）では GitHub の GraphQL が使えず、`gh issue` と `gh pr` が 403 で失敗する。次のように REST の `gh api` へ読み替える。`{owner}` と `{repo}` は `gh` が現在のリポジトリから補うので、そのまま書く。
+
+- **対象の選択**（`gh issue list` の代わり）。REST の一覧には PR も混ざるので除く
+
+  ```bash
+  gh api 'repos/{owner}/{repo}/issues?labels=factory&state=open&sort=created&direction=asc' \
+    --jq '.[] | select(.pull_request | not) | [.number, .title] | @tsv'
+  ```
+
+- **取り込み**（`gh issue view` の代わり）: `gh api 'repos/{owner}/{repo}/issues/<番号>' --jq '.title, .body'`
+- **デフォルトブランチ**: `gh api 'repos/{owner}/{repo}' --jq '.default_branch'`
+- **worktree の場所**: `~/orca/workspaces/` は無いので、リポジトリの隣（`../factory-<番号>`）に作る
+- **PR 作成**（`gh pr create` の代わり）。ブランチを push したあとに実行する
+
+  ```bash
+  gh api 'repos/{owner}/{repo}/pulls' -f title='<題名>' -f head='factory/issue-<番号>' \
+    -f base='<デフォルトブランチ>' -f body='<本文>'
+  ```
+
+`gh auth status` は「token is invalid」と表示するが、認証はプロキシが行うので判定に使わない。GitHub につながるかはデフォルトブランチの取得が成功するかで確かめる。
+
+ゲートに必要なコマンドが入っていない場合（例: `shellcheck`）は、パッケージマネージャーで入れてから実行する。入れられなければ、ゲートを実行できないことを報告して止まる。ゲートを省いて PR を作らない。
+
 ## 止まる条件
 
 - 受け入れ条件が無い、またはゲートを特定できない

@@ -93,7 +93,6 @@ cask "elgato-stream-deck"          # Stream Deck ハードウェア制御アプ�
 cask "google-chrome"               # メインブラウザ(縦タブ+Gemini+Google同期)
 cask "thebrowsercompany-dia"       # 試用中のAIブラウザ(The Browser Company製)
 cask "readdle-spark"               # メールクライアント
-cask "todoist-app"                 # ToDoリスト(claude.ai の Todoist コネクタと連携)
 cask "obsidian"                    # Markdownナレッジベース(Vault設定は別管理)
 cask "slack"                       # チームコミュニケーション
 cask "discord"                     # コミュニティ・ボイスチャット

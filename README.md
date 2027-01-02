@@ -383,6 +383,7 @@ cx                     # codex の短縮
 
 投稿、引用、統計、画像・動画、AI回答の真偽や出所の確認には[`$fact-check`](stow/agents/.agents/skills/fact-check/SKILL.md)を指定する。主張ごとに原典、測定条件、反証、未確認点を整理し、文脈不足と誤りを区別する。`make install-agents`で配置する。
 AI と一緒に進める大きめの変更で、要件・設計を先に詰め、変更の理解を残すには`$understanding-first-development`を指定する（Claude Code からも `/understanding-first-development` で使える）。`make install-agents`で配置する。
+新しいアプリや機能の技術選定には[`$tech-selection`](stow/agents/.agents/skills/tech-selection/SKILL.md)を指定する（Claude Code からも `/tech-selection` で使える）。要らない要件を先に外し、最も部品の少ない構成を選ぶ。製品名は持たせず、候補は毎回調べる。`make install-agents`で配置する。
 YouTubeの企画、調査、構造化台本、ビジュアル、Shorts、公開後改善の一貫運用には`$youtube-ops`を指定する。ジャンルを問わず人間の承認点を残しながら、反復作業と品質検査を仕組み化する。コアQ連携のMVPはGit管理外の`~/.agents/youtube/coreq/`で管理し、教材ID、図解ID、Deep Linkを`shindanshi-app`の正本と照合する。
 | agent | model | 用途 |
 |---|---|---|

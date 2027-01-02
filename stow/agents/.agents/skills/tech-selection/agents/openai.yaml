@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tech Selection"
+  short_description: "要件を絞り、できるだけシンプルな構成を選ぶ"
+  default_prompt: "Use $tech-selection to choose the simplest stack that meets the requirements."

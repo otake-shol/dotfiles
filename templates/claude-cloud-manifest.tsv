@@ -116,6 +116,8 @@ stow/design/.agents/skills/proposal-onepager/references/components.md	.claude/sk
 stow/design/.agents/skills/proposal-onepager/references/print-profile.md	.claude/skills/proposal-onepager/references/print-profile.md
 stow/design/.agents/skills/proposal-onepager/references/review-checklist.md	.claude/skills/proposal-onepager/references/review-checklist.md
 stow/claude/.claude/skills/quality-bootstrap/SKILL.md	.claude/skills/quality-bootstrap/SKILL.md
+stow/agents/.agents/skills/tech-selection/SKILL.md	.claude/skills/tech-selection/SKILL.md
+stow/agents/.agents/skills/tech-selection/agents/openai.yaml	.claude/skills/tech-selection/agents/openai.yaml
 stow/agents/.agents/skills/understanding-first-development/SKILL.md	.claude/skills/understanding-first-development/SKILL.md
 stow/agents/.agents/skills/understanding-first-development/agents/openai.yaml	.claude/skills/understanding-first-development/agents/openai.yaml
 stow/agents/.agents/skills/understanding-first-development/references/deliverables.md	.claude/skills/understanding-first-development/references/deliverables.md

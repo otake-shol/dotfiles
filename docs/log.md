@@ -3,6 +3,7 @@
 ## 2027-01-02
 
 * **Creation** claude-code-cloud-setup.md を追加した。クラウドのセッションに手元の `~/.claude` が引き継がれず、`/factory` や `verifier` を使えなかったため。Setup script から公開 dotfiles を取得して展開する仕組みと、実セッションで未検証の範囲を書いた。
+* **Update** claude-code-cloud-setup.md に実セッションでの確認結果を足し、未検証の範囲を残りの3点に絞った。ランチャーを既定の環境に登録し、`~/.claude` に置いたエージェント・コマンド・スキルがクラウドでも読み込まれることを確かめたため。
 
 ## 2026-12-26
 
